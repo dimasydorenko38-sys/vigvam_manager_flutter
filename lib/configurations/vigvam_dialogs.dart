@@ -68,13 +68,13 @@ class VigVamDialogs {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(30),
         ),
-        duration: const Duration(milliseconds: 1500),
+        duration: const Duration(milliseconds: 3000),
       ),
     );
   }
 
 
-  static Future<void> delayScreen() async { // Додаємо Future
+  static Future<void> delayScreen() async {
     await Future.delayed(const Duration(milliseconds: 2000));
   }
 

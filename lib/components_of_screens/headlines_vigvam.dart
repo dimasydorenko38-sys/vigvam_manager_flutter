@@ -2,11 +2,11 @@ import 'package:flutter/cupertino.dart';
 
 import '../configurations/constants.dart';
 
-class HeadlinesVigvam extends StatelessWidget {
+class VigVamHeadlines extends StatelessWidget {
   final String text;
   final double fontSize;
 
-  const HeadlinesVigvam({super.key, required this.text, this.fontSize = 16});
+  const VigVamHeadlines({super.key, required this.text, this.fontSize = 16});
 
   @override
   Widget build(BuildContext context) {

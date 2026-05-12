@@ -52,9 +52,11 @@ class VigVamBackgroundBubble extends StatefulWidget {
   final double? right;
   final double size;
   final double speedFactor;
+  final ScrollController? scrollController;
 
   const VigVamBackgroundBubble({
     super.key,
+    this.scrollController,
     this.top,
     this.bottom = 35,
     this.left,
@@ -73,12 +75,30 @@ class _VigVamBackgroundBubbleState extends State<VigVamBackgroundBubble> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _scrollController = PrimaryScrollController.maybeOf(context);
+    // Якщо контролер передано явно — беремо його, якщо ні — шукаємо системний
+    _scrollController = widget.scrollController ?? PrimaryScrollController.maybeOf(context);
     _scrollController?.addListener(_onScroll);
   }
 
+  // @override
+  // void didChangeDependencies() {
+  //   super.didChangeDependencies();
+  //   // 1. Спочатку знімаємо старий лісенер, якщо він був
+  //   _scrollController?.removeListener(_onScroll);
+  //
+  //   // 2. Шукаємо контролер у контексті
+  //   _scrollController = PrimaryScrollController.maybeOf(context);
+  //
+  //   // 3. Додаємо лісенер тільки якщо контролер є
+  //   _scrollController?.addListener(_onScroll);
+  // }
+
   void _onScroll() {
-    if (mounted) setState(() {}); // Перемальовуємо лише БУЛЬБАШКУ
+    // 4. ДОДАЄМО ПЕРЕВІРКУ hasClients
+    // Це критично, щоб не отримати помилку, коли контролер "відв'язався"
+    if (mounted && _scrollController != null && _scrollController!.hasClients) {
+      setState(() {});
+    }
   }
 
   @override
@@ -89,11 +109,15 @@ class _VigVamBackgroundBubbleState extends State<VigVamBackgroundBubble> {
 
   @override
   Widget build(BuildContext context) {
-    // Якщо контролера немає, offset = 0
-    final double offset = _scrollController?.hasClients == true
-        ? _scrollController!.offset
-        : 0;
-
+    // 5. Безпечне отримання офсету
+    double offset = 0;
+    try {
+      if (_scrollController != null && _scrollController!.hasClients) {
+        offset = _scrollController!.offset;
+      }
+    } catch (_) {
+      offset = 0; // На випадок, якщо Flutter ще не встиг приєднати клієнта
+    }
     return Positioned(
       top: widget.top,
       bottom: (widget.bottom ?? 0) + (offset * widget.speedFactor),

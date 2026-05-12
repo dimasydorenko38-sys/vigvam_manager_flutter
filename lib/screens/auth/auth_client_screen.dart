@@ -14,9 +14,9 @@ import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/service/auth_service.dart';
 
 import '../../components_of_screens/vigvam_design/bubble_background.dart';
-import '../../dto/organization_response_dto.dart';
+import '../../dto/organization/organization_names_response_dto.dart';
 import '../../dto/selectable_item_dto.dart';
-import '../../dto/source_client_response_dto.dart';
+import '../../dto/user/source_client_response_dto.dart';
 
 class AuthClientScreen extends StatefulWidget {
   const AuthClientScreen({super.key});
@@ -50,9 +50,10 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
 
   Future<void> _loadAllOrgName() async {
     try {
-      List<OrganizationResponseDto> orgDto = await _authService.getAllOrganizationNames();
+      List<OrganizationNamesResponseDto> orgDto = await _authService.getAllOrganizationNames();
+      final filteredOrgs = orgDto.where((orgDto)=>orgDto.organizationName != "Office").toList();
       setState(() {
-        _organizations = orgDto
+        _organizations = filteredOrgs
             .map<SelectableGenericItem<int>>((dto) => SelectableGenericItem<int>.fromOrganizationResponseDto(dto))
             .toList();
         _isLoading = false;
@@ -150,7 +151,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
       body: Stack(
         children: [
           VigVamBackgroundBubble(speedFactor: 0.7,),
-          VigVamBackgroundBubble(bottom: -1070, right: 200, speedFactor: 1.6,),
+          VigVamBackgroundBubble(bottom: -1070, right: 200, speedFactor: 2,),
           SingleChildScrollView(
             primary: true,
             child: Center(
@@ -162,7 +163,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const SizedBox(height: 120),
-                      const HeadlinesVigvam(text: "Реєстрація клієнта\nVigVam.space"),
+                      const VigVamHeadlines(text: "Реєстрація клієнта\nVigVam.space"),
                       const SizedBox(height: 30),
                       VigVamInputField(
                         controller: _loginController,
@@ -223,7 +224,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
                       const SizedBox(height: 15),
                       const Divider(color: Colors.grey),
                       const SizedBox(height: 30),
-                      const HeadlinesVigvam(text: "Зареєструвати дитину"),
+                      const VigVamHeadlines(text: "Зареєструвати дитину"),
                       const SizedBox(height: 15),
                       ChildrenDynamicList(controllers: _childControllers),
                       const SizedBox(height: 30),

@@ -7,10 +7,12 @@ import 'package:vigvam_manager/main%20copy.dart';
 import 'package:vigvam_manager/screens/auth/auth_client_screen.dart';
 import 'package:vigvam_manager/screens/auth/auth_employee_screen.dart';
 import 'package:vigvam_manager/screens/auth/login_screen.dart';
-import 'package:vigvam_manager/screens/role_router_screen.dart';
+import 'package:vigvam_manager/screens/employee/indexed_stack/settings_screens/organization_super_admin_panel_screen.dart';
+import 'package:vigvam_manager/screens/employee/indexed_stack/settings_screens/service_type_screen.dart';
+import 'package:vigvam_manager/screens/router_by_role_screen.dart';
 import 'package:vigvam_manager/service/api/storage_service.dart';
 
-import '../screens/employee/home_employee_screen.dart';
+import '../screens/employee/main_employee_screen.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -23,12 +25,22 @@ class AppRouter {
   static const String authClientFullUrl = "$loginScreenUrl/$authClientScreenUrl";
 
   static const String roleRouterScreenUrl = "/";
-  static const String employeeHomeScreenUrl = "employee";
-  static const String clientHomeScreenUrl = "home";
 
-  static const String employeeHomeScreenFullUrl = "$roleRouterScreenUrl$employeeHomeScreenUrl";
-  static const String clientHomeScreenFullUrl = "$roleRouterScreenUrl$clientHomeScreenUrl";
+  // 1. Маршрути верхнього рівня МАЮТЬ починатися зі слеша
+  static const String employeeHomeScreenUrl = "/employee";
+  static const String serviceTypeScreenUrl = "service-type";
+  static const String organizationSuperAdminPanelScreenUrl = "organization-settings";
 
+
+  static const String clientHomeScreenUrl = "/home";
+
+  // 2. FullUrl тепер — це просто самі константи (так зручніше і менше помилок)
+  static const String employeeHomeScreenFullUrl = employeeHomeScreenUrl;
+  static const String serviceTypeScreenFullUrl = "$employeeHomeScreenUrl/$serviceTypeScreenUrl";
+  static const String organizationSuperAdminPanelScreenFullUrl = "$employeeHomeScreenUrl/$organizationSuperAdminPanelScreenUrl";
+
+
+  static const String clientHomeScreenFullUrl = clientHomeScreenUrl;
 
   static GoRouter createRouter(String initialRoute, {bool isDevMode = false}) {
     return GoRouter(
@@ -39,54 +51,54 @@ class AppRouter {
           path: loginScreenUrl,
           builder: (context, state) => const LoginScreen(),
           routes: [
-            GoRoute(path: authEmployeeScreenUrl, builder: (context, state) => const AuthEmployeeScreen()),
-            GoRoute(path: authClientScreenUrl, builder: (context, state) => const AuthClientScreen()),
+            GoRoute(path: authClientScreenUrl, builder: (context, state) => AuthClientScreen()),
+            GoRoute(path: authEmployeeScreenUrl, builder: (context, state) => AuthEmployeeScreen()),
           ],
         ),
-        GoRoute(path: roleRouterScreenUrl,
-            builder: (context, state) => const RoleRouterScreen(),
-            routes:[
-              GoRoute(
-                path: '/employee',
-                builder: (context, state) => const HomeScreenEmployee(),
-                redirect: (context, state) async {
-                  if (isDevMode) return null;
-                  final token = await StorageService.getToken();
-                  if (token == null) return loginScreenUrl;
+        GoRoute(path: roleRouterScreenUrl, builder: (context, state) => const RouterByRoleScreen()),
+        GoRoute(
+          path: employeeHomeScreenUrl,
+          builder: (context, state) => const MainScreenEmployee(),
+          routes: [
+            GoRoute(path: serviceTypeScreenUrl, builder: (context, state) => const ServiceTypeScreen()),
+            GoRoute(path: organizationSuperAdminPanelScreenUrl, builder: (context, state) => const OrganizationSuperAdminPanelScreen())
+          ],
+          redirect: (context, state) async {
+            if (isDevMode) return null;
+            final token = await StorageService().getToken();
+            if (token == null) return loginScreenUrl;
 
-                  final decoded = JwtDecoder.decode(token);
-                  final String scope = decoded['scope'] ?? "";
+            final decoded = JwtDecoder.decode(token);
+            final String scope = decoded['scope'] ?? "";
 
-                  if (scope.contains("CLIENT")) {
-                    return clientHomeScreenFullUrl;
-                  }
-                  return null;
-                },
-              ),
-              GoRoute(
-                path: clientHomeScreenUrl,
-                builder: (context, state) => const HomeScreen(),
-                redirect: (context, state) async {
-                  final String? token = await StorageService.getToken();
-                  if (token == null) return loginScreenUrl;
+            if (scope.contains("CLIENT")) {
+              return clientHomeScreenFullUrl;
+            }
+            return null;
+          },
+        ),
+        GoRoute(
+          path: clientHomeScreenUrl,
+          builder: (context, state) => const HomeScreen(),
+          redirect: (context, state) async {
+            final String? token = await StorageService().getToken();
+            if (token == null) return loginScreenUrl;
 
-                  final decoded = JwtDecoder.decode(token);
-                  final String scope = decoded['scope'] ?? "";
+            final decoded = JwtDecoder.decode(token);
+            final String scope = decoded['scope'] ?? "";
 
-                  if (!scope.contains("CLIENT")) return employeeHomeScreenFullUrl;
-                  return null;
-                },
-              ),
-            ]),
+            if (!scope.contains("CLIENT")) return loginScreenUrl;
+            return null;
+          },
+        ),
       ],
       redirect: (context, state) async {
         if (isDevMode) return null;
-        final String? token = await StorageService.getToken();
+        final String? token = await StorageService().getToken();
         final String currentLocation = state.matchedLocation;
 
         final bool isLoginPage = currentLocation == loginScreenUrl;
-        final bool isRegistrationPage = currentLocation == authEmployeeFullUrl ||
-            currentLocation == authClientFullUrl;
+        final bool isRegistrationPage = currentLocation == authEmployeeFullUrl || currentLocation == authClientFullUrl;
 
         if (isLoginPage || isRegistrationPage) {
           if (token != null && token.isNotEmpty && !JwtDecoder.isExpired(token)) {

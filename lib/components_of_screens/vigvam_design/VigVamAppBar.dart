@@ -5,10 +5,12 @@ class VigVamAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double backgroundHeight;
   final bool showBubble;
   final bool showInWeb;
+  final String title;
 
   const VigVamAppBar({
     super.key,
-    this.backgroundHeight = 40.0,
+    this.title = "",
+    this.backgroundHeight = 35.0,
     this.showBubble = true,
     this.showInWeb = false,
   });
@@ -18,6 +20,7 @@ class VigVamAppBar extends StatelessWidget implements PreferredSizeWidget {
     double webPositionCorrection = 0;
     if(showInWeb)webPositionCorrection = 80;
     return AppBar(
+      title: Text(title, style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),),
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,

@@ -1,0 +1,7 @@
+enum RoleUser {
+  SUPER_ADMIN,
+  ADMIN,
+  CLIENT,
+  EMPLOYEE,
+  MASTER_EMPLOYEE,
+}

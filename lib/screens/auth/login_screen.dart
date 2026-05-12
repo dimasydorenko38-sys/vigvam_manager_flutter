@@ -122,27 +122,9 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _clearSession();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   _handleUnauthorizedAccess();
-    // });
   }
 
   void _clearSession() async {
-    final storage = StorageService();
-    await storage.clearAuth();
+    await StorageService().clearAuth();
   }
-
-  // void _handleUnauthorizedAccess() async {
-  //   final state = GoRouterState.of(context);
-  //   if (state.uri.queryParameters['error'] == 'unauthorized') {
-  //     VigVamDialogs.showErrorDialog(context, "Доступ обмежено. Необхідно зареєструватися.");
-  //     await Future.delayed(const Duration(seconds: 4));
-  //
-  //     if (!mounted) return;
-  //     if (Navigator.canPop(context)) {
-  //       Navigator.pop(context);
-  //     }
-  //     context.go(AppRouter.loginScreenUrl);
-  //   }
-  // }
 }

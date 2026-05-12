@@ -72,83 +72,74 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: kIsWeb ? VigVamAppBar(showInWeb: true,) : VigVamAppBar(),
-      body: Stack(
-        children: [
-          VigVamBackgroundBubble(top: -300, right: 200, speedFactor: 4,),
-          VigVamBackgroundBubble(),
-          SingleChildScrollView(
-            primary: true,
-            child: Padding(
-              padding: VigVamConstants.defaultPaddingScreen,
-              child: AutofillGroup(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(height: 170),
-                      HeadlinesVigvam(text: "Форма реєстрації спеціалістів\nкомпанії VigVam.space"),
-                      SizedBox(height: 30),
-                      VigVamInputField(
-                        controller: _loginController,
-                        labelText: "Введіть логін",
-                        prefixIcon: Icon(Icons.person),
-                      ),
-                      SizedBox(height: 10),
-                      VigVamInputField(
-                        controller: _passwordController,
-                        labelText: "Введіть пароль",
-                        prefixIcon: const Icon(Icons.vpn_key),
-                        isPassword: true, // Це тригер для появи логіки ока
-                      ),
-                      SizedBox(height: 10),
-                      VigVamInputField(
-                        controller: _nameController,
-                        labelText: "Введіть імʼя",
-                        prefixIcon: Icon(Icons.person_add),
-                        autofill: [AutofillHints.name],
-                      ),
-                      SizedBox(height: 10),
-                      VigVamInputField(
-                        controller: _lastNameController,
-                        labelText: "Введіть прізвище",
-                        prefixIcon: Icon(Icons.person_add_alt),
-                        autofill: [AutofillHints.familyName],
-                      ),
-                      SizedBox(height: 10),
-                      VigVamInputField.getPhoneInput(_phoneController),
-                      SizedBox(height: 10),
-                      SizedBox(
-                        width: kIsWeb ? 400 : double.infinity,
-                        child: VigVamInputField.getDatePickerField(
-                          context,
-                          _birthdayController,
-                          "Вкажіть дату народження",
+      body: Center(
+        child: Stack(
+          children: [
+            VigVamBackgroundBubble(top: -300, right: 200, speedFactor: 4,),
+            VigVamBackgroundBubble(),
+            SingleChildScrollView(
+              primary: true,
+              child: Padding(
+                padding: VigVamConstants.defaultPaddingScreen,
+                child: AutofillGroup(
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(height: 170),
+                        VigVamHeadlines(text: "Форма реєстрації спеціалістів\nкомпанії VigVam.space"),
+                        SizedBox(height: 30),
+                        VigVamInputField(
+                          controller: _loginController,
+                          labelText: "Введіть логін",
+                          prefixIcon: Icon(Icons.person),
                         ),
-                      ),
-                      const SizedBox(height: 30),
-                      ButtonAsLoginVigVam(
-                        text: "Зареєструватися",
-                        onPressed: _handleRegister
-                            // () {
-                          // AuthService.onPressedAuthEmployee(
-                          //   context,
-                          //   _loginController,
-                          //   _passwordController,
-                          //   _nameController,
-                          //   _lastNameController,
-                          //   _phoneController,
-                          //   _birthdayController,
-                          // );
-                        // },
-                      ),
-                      SizedBox(height: 200),
-                    ],
+                        SizedBox(height: 10),
+                        VigVamInputField(
+                          controller: _passwordController,
+                          labelText: "Введіть пароль",
+                          prefixIcon: const Icon(Icons.vpn_key),
+                          isPassword: true, // Це тригер для появи логіки ока
+                        ),
+                        SizedBox(height: 10),
+                        VigVamInputField(
+                          controller: _nameController,
+                          labelText: "Введіть імʼя",
+                          prefixIcon: Icon(Icons.person_add),
+                          autofill: [AutofillHints.name],
+                        ),
+                        SizedBox(height: 10),
+                        VigVamInputField(
+                          controller: _lastNameController,
+                          labelText: "Введіть прізвище",
+                          prefixIcon: Icon(Icons.person_add_alt),
+                          autofill: [AutofillHints.familyName],
+                        ),
+                        SizedBox(height: 10),
+                        VigVamInputField.getPhoneInput(_phoneController),
+                        SizedBox(height: 10),
+                        SizedBox(
+                          width: kIsWeb ? 400 : double.infinity,
+                          child: VigVamInputField.getDatePickerField(
+                            context,
+                            _birthdayController,
+                            "Вкажіть дату народження",
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+                        ButtonAsLoginVigVam(
+                          text: "Зареєструватися",
+                          onPressed: _handleRegister
+                        ),
+                        SizedBox(height: 100),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

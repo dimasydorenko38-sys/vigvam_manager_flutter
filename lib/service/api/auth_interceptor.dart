@@ -6,7 +6,7 @@ class AuthInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
 
 
-    final String? token = await StorageService.getToken();
+    final String? token = await StorageService().getToken();
 
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
