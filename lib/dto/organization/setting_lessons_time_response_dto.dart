@@ -63,12 +63,19 @@ class SettingLessonsTimeResponseDto {
   }
 
   Map<String, dynamic> toMap() {
+    // Функція для перетворення TimeOfDay у String "HH:mm:ss"
+    String formatTimeOfDay(TimeOfDay time) {
+      final String hour = time.hour.toString().padLeft(2, '0');
+      final String minute = time.minute.toString().padLeft(2, '0');
+      return "$hour:$minute:00"; // Додаємо секунди для сумісності з LocalTime
+    }
+
     return {
-      'lessonType': this.lessonType,
-      'firstHourOfWork': this.firstHourOfWork,
-      'lastHourOfWork': this.lastHourOfWork,
-      'lessonDurationMinutes': this.lessonDurationMinutes,
-      'breakDurationMinutes': this.breakDurationMinutes,
+      'lessonType': lessonType is Enum ? lessonType : lessonType.toString(),
+      'firstHourOfWork': formatTimeOfDay(firstHourOfWork), // ПЕРЕТВОРЮЄМО В РЯДОК ТУТ
+      'lastHourOfWork': formatTimeOfDay(lastHourOfWork),   // І ТУТ
+      'lessonDurationMinutes': lessonDurationMinutes,
+      'breakDurationMinutes': breakDurationMinutes,
     };
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +5,6 @@ import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.
 import 'package:vigvam_manager/screens/components_screens/my_nav_bar.dart';
 import 'package:vigvam_manager/screens/components_screens/role_menu.dart';
 import 'package:vigvam_manager/service/employee_service/access_provider.dart';
-
 
 class MainScreenEmployee extends StatefulWidget {
   const MainScreenEmployee({super.key});
@@ -25,7 +23,10 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
     final navItems = accessProvider.currentNavbar;
     final screens = accessProvider.currentScreens;
 
-    final VigVamAppBar appBar = VigVamAppBar(showBubble: false, title: '${accessProvider.userData.name} ${accessProvider.userData.lastName}');
+    final VigVamAppBar appBar = VigVamAppBar(
+      showBubble: false,
+      title: '${accessProvider.userData.name} ${accessProvider.userData.lastName}',
+    );
 
     final double appBarBottom = MediaQuery.of(context).padding.top + appBar.preferredSize.height;
     const double roleMenuHeight = RoleMenu.roleMenuHeight;
@@ -36,7 +37,6 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
     if (_currentIndex >= screens.length) {
       _currentIndex = 0;
     }
-
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -59,7 +59,7 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
                 return false;
               },
               child: AnimatedPadding(
-                duration: const Duration(milliseconds: animationSpeed-300),
+                duration: const Duration(milliseconds: animationSpeed - 300),
                 curve: Curves.easeInOut,
                 padding: EdgeInsets.only(
                   top: _isVisibleWidget ? totalContentPadding : 0,
@@ -71,7 +71,7 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
           ),
           // ШАР 2: Кнопки (RoleMenu)
           AnimatedPositioned(
-            duration: const Duration(milliseconds: animationSpeed-300),
+            duration: const Duration(milliseconds: animationSpeed - 300),
             curve: Curves.easeInOut,
             // Кнопки притиснуті точно до низу Апбару
             top: _isVisibleWidget ? appBarBottom : -(appBarBottom + roleMenuHeight),
@@ -87,10 +87,7 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
             top: _isVisibleWidget ? 0 : -appBarBottom,
             left: 0,
             right: 0,
-            child: SizedBox(
-              height: appBarBottom,
-              child: appBar,
-            ),
+            child: SizedBox(height: appBarBottom, child: appBar),
           ),
         ],
       ),
@@ -98,49 +95,31 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
         isVisible: _isVisibleWidget,
         currentIndex: _currentIndex,
         navItems: navItems,
-        onTap: (index) => setState(() => _currentIndex = index),
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+          context.read<AccessProvider>().selectedScreenIndex = index;
+        },
       ),
     );
   }
 }
 
-class ScrollTest extends StatelessWidget {
-  const ScrollTest({super.key});
+class VigVamIndexStackPage extends StatelessWidget {
+  final Widget child;
+  const VigVamIndexStackPage({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        physics: BouncingScrollPhysics(),
-        child: Column(
-          children: [
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-            Container(height: 20, color: Colors.blue),
-            Container(height: 80, color: Colors.amberAccent),
-          ],
+    return LayoutBuilder(builder: (context, constraints) {
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(), // ДОЗВОЛЯЄ скрол завжди
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight + 10,), // Гарантує активацію скролу
+          child: child,
         ),
-      ),
-    );
+      );
+    });
   }
 }

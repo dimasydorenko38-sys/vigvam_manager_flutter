@@ -5,7 +5,7 @@ import 'package:vigvam_manager/dto/user/create_access_provider_response_dto.dart
 
 import 'api/api_service.dart';
 
-class EmployeeApiService {
+class UserApiService {
   final Dio _dio = ApiService().dio;
 
   Future<CreateAccessProviderResponseRto> createDataForAccessProvider() async {

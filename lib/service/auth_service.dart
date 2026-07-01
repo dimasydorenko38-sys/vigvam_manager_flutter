@@ -24,20 +24,8 @@ class AuthService {
   }
 
   Future<void> login(Map<String, dynamic> data) async {
-    final response = await _dio.get('/api/login', data: data);
+    final response = await _dio.post('/api/login', data: data);
     await StorageService().trySaveTokensFromMap(response.data);
-  }
-
-  Future<List<OrganizationNamesResponseDto>> getAllOrganizationNames() async {
-    try {
-      final response = await _dio.get("/api/organizations/all_active_names");
-      final List<dynamic> data = response.data;
-      return data.map((item) => OrganizationNamesResponseDto.fromMap(item as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      log("Помилка в getAllOrganizationNames через Stream: $e");
-      return [];
-    }
   }
 
   Future<List<SourceClientResponseDto>> getAllSourceClient() async {

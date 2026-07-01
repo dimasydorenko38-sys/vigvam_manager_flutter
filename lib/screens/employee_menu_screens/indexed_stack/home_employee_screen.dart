@@ -19,6 +19,7 @@ class HomeEmployeeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final AccessProvider accessProvider = context.watch<AccessProvider>();
     final organizations = accessProvider.currentAuditorOrgList;
     final userRolesNames = accessProvider.userAccess.values
@@ -37,24 +38,14 @@ class HomeEmployeeScreen extends StatelessWidget {
             child: Column(
               children: [
                 Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 25, vertical: 20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: VigVamConstants.myBorderRadius,
-                    side: BorderSide(
-                      color: Colors.black.withOpacity(0.1),
-                      width: 1.0,
-                    ),
-                  ),
-                  elevation: 15, // Легка тінь, щоб не було "брудного" ефекту
-                  color: VigVamColors.backgroundColor,
                   child: Padding(
                     padding: const EdgeInsets.all(20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min, // Важливо для Column всередині скрола
                       children: [
-                        const Center(
-                          child: VigVamHeadlines(text: "Вітаю !!!\nВаші дані:"),
+                         Center(
+                          child: Text("Вітаю !!!\nВаші дані:", style: theme.textTheme.titleSmall, textAlign: TextAlign.center,),
                         ),
                         const SizedBox(height: 25),
 
@@ -66,7 +57,7 @@ class HomeEmployeeScreen extends StatelessWidget {
                         _buildDataRow("Імʼя:", accessProvider.userData.name),
 
                         const SizedBox(height: 35),
-                        const VigVamHeadlines(text: "Ваші організації:"),
+                         Center(child: Text("Ваші організації:", style: theme.textTheme.titleSmall,)),
                         const SizedBox(height: 10),
 
                         if (organizations.isEmpty)
@@ -83,17 +74,17 @@ class HomeEmployeeScreen extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(vertical: 6.0),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.business, size: 18, color: VigVamColors.primaryThemeColor),
+                                  Icon(Icons.business, size: 18, color: theme.colorScheme.primary),
                                   const SizedBox(width: 10),
                                   Expanded(child: Text(org.organizationName, overflow: TextOverflow.ellipsis)),
-                                  Text(' (${org.organizationCity})', style: const TextStyle(color: Colors.grey)),
+                                  Text(' (${org.organizationCity})'),
                                 ],
                               ),
                             ),
                           ),
 
                         const SizedBox(height: 35),
-                        const VigVamHeadlines(text: "Ваші Ролі:"),
+                         Center(child: Text("Ваші Ролі:", style:  theme.textTheme.titleSmall,)),
                         const SizedBox(height: 10),
 
                         ...userRolesNames.map(
@@ -101,9 +92,9 @@ class HomeEmployeeScreen extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 6.0),
                             child: Row(
                               children: [
-                                const Icon(Icons.rocket_launch_rounded, size: 18, color: VigVamColors.primaryThemeColor),
+                                Icon(Icons.rocket_launch_rounded, size: 18, color: theme.colorScheme.primary),
                                 const SizedBox(width: 10),
-                                Text(role, style: const TextStyle(fontWeight: FontWeight.w500)),
+                                Text(role),
                               ],
                             ),
                           ),

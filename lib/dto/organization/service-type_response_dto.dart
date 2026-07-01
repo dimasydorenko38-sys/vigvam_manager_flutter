@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:vigvam_manager/components_of_screens/vigvam_design/dynamic_update_card.dart';
-import 'package:vigvam_manager/configurations/enam/status_enam.dart';
+import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
+import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 
 class ServiceTypeResponseDto {
   int id;
   String serviceType;
   String displayName;
-  Status status;
+  Status? status;
 
 
   CardDataModel toCardData() {
@@ -112,7 +112,7 @@ class ServiceTypeResponseDto {
       'id': this.id,
       'serviceType': this.serviceType,
       'displayName': this.displayName,
-      'status': this.status.name,
+      'status': this.status?.name,
     };
   }
 
@@ -121,8 +121,9 @@ class ServiceTypeResponseDto {
       id: map['id'] as int,
       serviceType: map['serviceType'] as String,
       displayName: map['displayName'] as String,
-      status: map['status'] as Status,
-    );
+      status: map['status'] != null
+          ? Status.values.byName(map['status'] as String)
+          : null,    );
   }
 
 

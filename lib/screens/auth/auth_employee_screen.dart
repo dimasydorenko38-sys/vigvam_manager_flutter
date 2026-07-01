@@ -50,7 +50,7 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
       "name": _nameController.text.trim(),
       "lastName": _lastNameController.text.trim(),
       "phone": _phoneController.text,
-      "birthday": VigVamRefactorForBackend.formatDateForBackend(_birthdayController.text),
+      "birthday": VigVamRefactor.formatDateForBackend(_birthdayController.text),
     };
 
     try {
@@ -69,9 +69,12 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 🚀 ПІДКЛЮЧАЄМО ТЕМУ
+    final theme = Theme.of(context);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: kIsWeb ? VigVamAppBar(showInWeb: true,) : VigVamAppBar(),
+      appBar: kIsWeb ? VigVamAppBar(showInWeb: true) : VigVamAppBar(),
       body: Center(
         child: Stack(
           children: [
@@ -86,38 +89,43 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SizedBox(height: 170),
-                        VigVamHeadlines(text: "Форма реєстрації спеціалістів\nкомпанії VigVam.space"),
-                        SizedBox(height: 30),
+                        const SizedBox(height: 170),
+                        const VigVamHeadlines(text: "Форма реєстрації спеціалістів\nкомпанії ${VigVamConstants.businessName}"),
+                        const SizedBox(height: 30),
+
+                        // Поля введення використовують Primary колір теми для іконок
                         VigVamInputField(
                           controller: _loginController,
                           labelText: "Введіть логін",
-                          prefixIcon: Icon(Icons.person),
+                          prefixIcon: Icon(Icons.person, color: theme.colorScheme.primary),
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         VigVamInputField(
                           controller: _passwordController,
                           labelText: "Введіть пароль",
-                          prefixIcon: const Icon(Icons.vpn_key),
-                          isPassword: true, // Це тригер для появи логіки ока
+                          prefixIcon: Icon(Icons.vpn_key, color: theme.colorScheme.primary),
+                          isPassword: true,
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         VigVamInputField(
                           controller: _nameController,
                           labelText: "Введіть імʼя",
-                          prefixIcon: Icon(Icons.person_add),
-                          autofill: [AutofillHints.name],
+                          prefixIcon: Icon(Icons.person_add, color: theme.colorScheme.primary),
+                          autofill: const [AutofillHints.name],
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         VigVamInputField(
                           controller: _lastNameController,
                           labelText: "Введіть прізвище",
-                          prefixIcon: Icon(Icons.person_add_alt),
-                          autofill: [AutofillHints.familyName],
+                          prefixIcon: Icon(Icons.person_add_alt, color: theme.colorScheme.primary),
+                          autofill: const [AutofillHints.familyName],
                         ),
-                        SizedBox(height: 10),
-                        VigVamInputField.getPhoneInput(_phoneController),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
+
+                        // Телефон та Дата автоматично використовують Theme через context у методах VigVamInputField
+                        VigVamInputField.getPhoneInput(context, _phoneController),
+                        const SizedBox(height: 10),
+
                         SizedBox(
                           width: kIsWeb ? 400 : double.infinity,
                           child: VigVamInputField.getDatePickerField(
@@ -128,10 +136,10 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
                         ),
                         const SizedBox(height: 30),
                         ButtonAsLoginVigVam(
-                          text: "Зареєструватися",
-                          onPressed: _handleRegister
+                            text: "Зареєструватися",
+                            onPressed: _handleRegister
                         ),
-                        SizedBox(height: 100),
+                        const SizedBox(height: 100),
                       ],
                     ),
                   ),

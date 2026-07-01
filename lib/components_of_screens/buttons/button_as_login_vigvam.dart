@@ -1,65 +1,77 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
 
 class ButtonAsLoginVigVam extends StatelessWidget {
   final String text;
-  final VoidCallback? onPressed; // Null дозволяє кнопці бути "Disabled"
-  final Color backgroundColor;
-  final Color textColor;
+  final VoidCallback? onPressed;
+  final Color? backgroundColor; // Робимо nullable, щоб за замовчуванням брати з теми
+  final Color? textColor;
   final double width;
   final bool isLoading;
 
-  // Базовий конструктор (Primary)
+  // Базовий конструктор (Primary Button)
   const ButtonAsLoginVigVam({
     super.key,
     required this.text,
     required this.onPressed,
-    this.backgroundColor = VigVamColors.primaryThemeColor,
-    this.textColor = Colors.white,
+    this.backgroundColor,
+    this.textColor,
     this.width = kIsWeb ? 400 : double.infinity,
     this.isLoading = false,
   });
 
+  // Іменований конструктор (White / Secondary Button)
   const ButtonAsLoginVigVam.white({
     super.key,
     required this.text,
     required this.onPressed,
     this.width = kIsWeb ? 400 : double.infinity,
     this.isLoading = false,
-  })  : backgroundColor = Colors.white,
-        textColor = const Color.fromRGBO(70, 193, 189, 1);
+  }) : backgroundColor = Colors.white,
+       textColor = VigVamColors.primaryThemeColor;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    // Визначаємо фінальні кольори: якщо не передані в конструктор — беремо з глобальної теми
+    final finalBgColor = backgroundColor ?? theme.colorScheme.primary;
+    final finalTextColor = textColor ?? theme.colorScheme.onPrimary;
+
     return SizedBox(
       width: width,
-      height: 55,
+      height: 52, // Сучасний акуратний стандарт Material 3 (замість 55)
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor,
-          foregroundColor: textColor,
-          elevation: backgroundColor == Colors.white ? 2 : 10,
-          shadowColor: const Color.fromARGB(175, 0, 0, 0),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
-          ),
+          backgroundColor: finalBgColor,
+          foregroundColor: finalTextColor,
+          disabledBackgroundColor: theme.colorScheme.onSurface.withOpacity(0.12),
+          disabledForegroundColor: theme.colorScheme.onSurface.withOpacity(0.38),
+          elevation: finalBgColor == Colors.white ? 1 : 2,
+          // Легка, чиста тінь без бруду
+          shadowColor: theme.colorScheme.shadow.withOpacity(0.1),
+          shape: const StadiumBorder(), // Чистий нативний круглий бордюр
         ),
         child: isLoading
-            ? const SizedBox(
-          height: 20,
-          width: 20,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-        )
+            ? SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  // Якщо кнопка біла — лоадер бірюзовий, якщо бірюзова — лоадер білий
+                  color: finalBgColor == Colors.white ? theme.colorScheme.primary : theme.colorScheme.onPrimary,
+                ),
+              )
             : Text(
-          text.toUpperCase(),
-          style: GoogleFonts.montserrat(
-            fontWeight: FontWeight.bold,
-            fontSize: 16
-          ),
-        ),
+                text.toUpperCase(),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  letterSpacing: 0.7, // Легкий професійний інтервал для UPPERCASE
+                ),
+              ),
       ),
     );
   }
@@ -81,41 +93,49 @@ class ButtonSaveVigVam extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight, // Змістимо в кут, щоб зекономити вертикальний простір
-      child: SizedBox(
-        height: 36, // Дуже низька висота (стандарт — 48-55)
-        child: OutlinedButton.icon(
-          onPressed: isLoading ? null : onPressed,
-          icon: isLoading
-              ? const SizedBox.shrink()
-              : Icon(icon, size: 18, color: VigVamColors.primaryThemeColor),
-          label: isLoading
-              ? const SizedBox(
-            height: 14,
-            width: 14,
-            child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: VigVamColors.primaryThemeColor
-            ),
-          )
-              : Text(
-            text,
-            style: GoogleFonts.montserrat(
-              fontWeight: FontWeight.w600,
-              fontSize: 13, // Трохи менший шрифт
-              color: VigVamColors.primaryThemeColor,
-            ),
-          ),
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: VigVamColors.primaryThemeColor, width: 1.5),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12), // Менший радіус для компактності
-            ),
-            backgroundColor: VigVamColors.primaryThemeColor.withOpacity(0.05),
-          ),
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      height: 36, // Збільшено з 30 до 36, щоб кнопка не виглядала "затиснутою" і в неї було легше влучити пальцем
+      child: OutlinedButton.icon(
+        onPressed: isLoading ? null : onPressed,
+        icon: isLoading ? const SizedBox.shrink() : Icon(icon, size: 18), // Колір автоматично підтягнеться з foregroundColor
+        label: isLoading
+            ? SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.primary))
+            : Text(text),
+        style: OutlinedButton.styleFrom(
+          // Зв'язуємо внутрішні стани кнопки з нашою дизайн-системою
+          foregroundColor: theme.colorScheme.primary,
+          backgroundColor: theme.colorScheme.primary.withOpacity(0.04),
+          // Чистий професійний налив фону
+          side: BorderSide(color: theme.colorScheme.primary.withOpacity(0.4), width: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+          shape: RoundedRectangleBorder(borderRadius: VigVamConstants.myBorderRadius),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
         ),
+      ),
+    );
+  }
+}
+
+class VigVamReloadButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final String title;
+  final IconData icon;
+
+  const VigVamReloadButton({this.title = "оновити дані", this.icon = Icons.cached_outlined, super.key, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return TextButton(
+      style: TextButton.styleFrom(foregroundColor: theme.colorScheme.secondary),
+      onPressed: onPressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [Icon(icon), SizedBox(width: 4), Text(title)],
       ),
     );
   }

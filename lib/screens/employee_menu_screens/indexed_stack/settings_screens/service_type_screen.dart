@@ -7,13 +7,15 @@ import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vig
 import 'package:vigvam_manager/components_of_screens/headlines_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/bubble_background.dart';
-import 'package:vigvam_manager/components_of_screens/vigvam_design/dynamic_update_card.dart';
+import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
 import 'package:vigvam_manager/service/employee_service/access_provider.dart';
-import 'package:vigvam_manager/service/organization/service-type_api_service.dart';
+import 'package:vigvam_manager/service/employee_service/data_provider.dart';
+import 'package:vigvam_manager/service/employee_service/mock_data.dart';
+import 'package:vigvam_manager/service/employee_service/organization/service-type_api_service.dart';
 
 class ServiceTypeScreen extends StatefulWidget {
   const ServiceTypeScreen({super.key});
@@ -25,37 +27,41 @@ class ServiceTypeScreen extends StatefulWidget {
 class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
   final TextEditingController _serviceTypeController = TextEditingController();
   final TextEditingController _displayNameController = TextEditingController();
+  bool _isLoading = false;
 
-  List<CardDataModel> serviceTypes = [];
+  List<CardDataModel> serviceTypesCardData = [];
 
-  Future<void> getAllServiceType() async {
-    if(context.read<AccessProvider>().isDevProcess){
-      serviceTypes = context.read<AccessProvider>().serviceTypes.map((dto) => dto.toCardData()).toList();
-      return;
-    };
-      try {
-        List<ServiceTypeResponseDto> dtoList = await ServiceTypeApiService().getAllServiceType();
-        if (mounted) {
-          setState(() {
-            serviceTypes = dtoList.map((dto) => dto.toCardData()).toList();
-          });
-        }
-      } catch (e) {
-        log("Error: $e");
-        if (mounted) {
-          setState(() {
-            serviceTypes = [];
-          });
-        }
+  Future<void> _getAllServiceType() async {
+    log("Завантажую Послуги");
+    if (_isLoading) return;
+    final dataProvider = context.read<DataProvider>();
+
+
+    setState(() => _isLoading = true);
+
+    try {
+      if(! await dataProvider.loadAllServiceType() && mounted) {
+        VigVamDialogs.showCustomSnackBar(context, "Помилка завантаження послуг", isError: true);
+      }
+        serviceTypesCardData = dataProvider.allServiceTypes.map((type) => type.toCardData()).toList();
+      if (mounted) {
+        setState(() {
+        });
+      }
+    } catch (e) {
+      log("Error in _getAllServiceType: $e");
+      if (mounted) setState(() => serviceTypesCardData = []);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   void initState() {
     super.initState();
-      setState(() {
-        getAllServiceType();
-      });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _getAllServiceType();
+    });
   }
 
   @override
@@ -73,17 +79,14 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
       VigVamDialogs.showErrorDialog(context, "Поля не можуть бути порожніми");
       return;
     }
-
     try {
       final Map<String, dynamic> newServiceData = {"serviceType": serviceType, "displayName": displayName};
-
       await ServiceTypeApiService().createServiceType(newServiceData);
       VigVamDialogs.showCustomSnackBar(context, "Послугу успішно додано");
       VigVamDialogs.delayScreen();
-
       _serviceTypeController.clear();
       _displayNameController.clear();
-      await getAllServiceType();
+      await _getAllServiceType();
       setState(() {});
     } catch (e) {
       log("Сталася помилка при створенні сервісу: $e");
@@ -99,19 +102,18 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
       ServiceTypeResponseDto dto = ServiceTypeResponseDto.fromCardData(currentCard);
       await ServiceTypeApiService().updateServiceType(dto.toMap());
       VigVamDialogs.showCustomSnackBar(context, "Послугу ${dto.displayName} змінено");
-      VigVamDialogs.delayScreen();
-      await getAllServiceType();
+      await VigVamDialogs.delayScreen();
+      await _getAllServiceType();
       setState(() {});
-    }catch(e){
+    } catch (e) {
       log("Сталася помилка при зміні сервісу: $e");
-      await getAllServiceType();
+      await _getAllServiceType();
     }
-
   }
 
   @override
   Widget build(BuildContext context) {
-
+    final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: kIsWeb ? const VigVamAppBar(showInWeb: true) : const VigVamAppBar(),
@@ -119,31 +121,24 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
         children: [
           VigVamBackgroundBubble(),
           ListView.builder(
-            padding: const EdgeInsets.only(top: 100, left: 10, right: 10, bottom: 60),
-            itemCount: serviceTypes!.length + 1,
+            itemCount: serviceTypesCardData.length + 1,
             itemBuilder: (context, index) {
-              if (index == serviceTypes!.length) {
+              if (index == serviceTypesCardData.length) {
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 700),
                     child: Card(
-                      margin: const EdgeInsets.symmetric(vertical: 60, horizontal: 10),
-                      elevation: 30,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: VigVamConstants.myBorderRadius,
-                        side: const BorderSide(color: Colors.black12),
-                      ),
-                      color: VigVamColors.accentColorOrange,
+                      color: theme.colorScheme.secondary,
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
                         child: Column(
                           children: [
                             const SizedBox(height: 15),
-                            const VigVamHeadlines(text: "Додати нову послугу для ${VigVamConstants.businessName}", fontSize: 18),
+                            Text("Додати нову послугу для ${VigVamConstants.businessName}", style: theme.textTheme.titleLarge, textAlign: TextAlign.center,),
                             const SizedBox(height: 30),
                             VigVamInputField(
                               controller: _serviceTypeController,
-                              labelText: "serviceType",
+                              labelText: "Системна назва послуги",
                               prefixIcon: Icon(Icons.computer),
                             ),
                             const SizedBox(height: 15),
@@ -156,10 +151,7 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
                             ButtonAsLoginVigVam.white(
                               text: "Створити",
                               onPressed: () {
-                                // Спочатку прибираємо клавіатуру
                                 FocusScope.of(context).unfocus();
-
-                                // Викликаємо вікно підтвердження
                                 showDialog(
                                   context: context,
                                   builder: (BuildContext context) {
@@ -196,19 +188,14 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
                 );
               }
 
-              final CardDataModel currentCard = serviceTypes[index];
-              return DynamicUpdateCard(cardDataModel: currentCard, onPressButton: (updateCard){
-                _updateServiceType(updateCard);
-              });
-
-              // return DynamicUpdateCard(
-              //   data: serviceTypes![index],
-              //   showStatus: true,
-              //   onPressButton: (updatedMap) {
-              //     _updateServiceType(updatedMap);
-              //     log("Оновлено $index: $updatedMap");
-              //   },
-              // );
+              final CardDataModel currentCard = serviceTypesCardData[index];
+              return DynamicUpdateCard(
+                cardDataModel: currentCard,
+                viewId: true,
+                onPressButton: (updateCard) {
+                  _updateServiceType(updateCard);
+                },
+              );
             },
           ),
         ],

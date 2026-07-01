@@ -45,28 +45,32 @@ class _RoleMenuState extends State<RoleMenu> {
               const SizedBox(width: 20),
               Expanded(
                 child: VigVamInputField.getDropdownGeneric<int>(
+                  context: context,
                   placeholder: "Філія",
                   icon: const Icon(Icons.roofing_sharp),
-                  resultValue: access.selectedOrgId,
+                  startValue: access.selectedOrgId,
                   items: orgSelectableItems,
-                  onChanged: (orgId) => access.setOrganization(orgId),
-                  fontSize: 10,
+                  onChanged: (orgId) => {
+                    access.setOrganization(orgId),
+                    setState(() {})
+                    },
                 ),
               ),
               const SizedBox(width: 20),
               Expanded(
                 child: VigVamInputField.getDropdownGeneric<String>(
+                  context: context,
                   placeholder: "Роль",
                   icon: const Icon(Icons.rocket_launch_rounded),
-                  resultValue: access.selectedRole?.apiName,
+                  startValue: access.selectedRole?.apiName,
                   items: roleSelectableItems,
                   onChanged: (roleKey) {
                     access.updateContext(
                         access.selectedOrgId,
                         access.currentAuditorRoles.firstWhere((r) => r.apiName == roleKey)
                     );
+                    setState(() {});
                   },
-                  fontSize: 10,
                 ),
               ),
               const SizedBox(width: 20),

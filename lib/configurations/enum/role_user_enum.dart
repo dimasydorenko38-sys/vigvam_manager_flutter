@@ -4,4 +4,5 @@ enum RoleUser {
   CLIENT,
   EMPLOYEE,
   MASTER_EMPLOYEE,
+  DIRECTOR,
 }

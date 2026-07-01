@@ -51,12 +51,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: kIsWeb ? const VigVamAppBar(showInWeb: true,) : const VigVamAppBar(),
+      appBar: kIsWeb ? const VigVamAppBar(showInWeb: true) : const VigVamAppBar(),
       body: Stack(
         children: [
-          VigVamBackgroundBubble(),
+          const VigVamBackgroundBubble(),
           SingleChildScrollView(
             primary: true,
             child: Center(
@@ -67,24 +69,27 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 140),
                     Image.asset(VigVamConstants.logoVigVam, width: 300),
                     const SizedBox(height: 20),
+
+                    // Поля введення з адаптивними іконками
                     VigVamInputField(
                       controller: _loginController,
                       labelText: 'Введіть логін',
-                      prefixIcon: Icon(Icons.person),
-                      autofill: [AutofillHints.username],
+                      prefixIcon: Icon(Icons.person, color: theme.colorScheme.primary),
+                      autofill: const [AutofillHints.username],
                     ),
                     const SizedBox(height: 10),
                     VigVamInputField(
                       controller: _passwordController,
                       labelText: "Введіть пароль",
-                      prefixIcon: Icon(Icons.vpn_key),
+                      prefixIcon: Icon(Icons.vpn_key, color: theme.colorScheme.primary),
                       isPassword: true,
-                      autofill: [AutofillHints.password],
+                      autofill: const [AutofillHints.password],
                     ),
                     const SizedBox(height: 25),
+
                     ButtonAsLoginVigVam(
-                      text: "УВІЙТИ",
-                      onPressed: _handleRegistration
+                        text: "УВІЙТИ",
+                        onPressed: _handleRegistration
                     ),
                     const SizedBox(height: 10),
                     ButtonAsLoginVigVam.white(
@@ -94,18 +99,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         log("Натиснуто Зареєструватися");
                       },
                     ),
-                    const SizedBox(height: 200,),
+
+                    const SizedBox(height: 200),
+
+                    // Стилізація тексту реєстрації спеціаліста через тему
                     TextButton(
                       onPressed: () {
                         context.push(AppRouter.authEmployeeFullUrl);
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor:  VigVamColors.backgroundColor,
+                        foregroundColor: Colors.grey,
                         minimumSize: Size.zero,
                         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 16),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text("Зареєструватися як Спеціаліст", style: TextStyle(fontSize: 11, color: Colors.black12)),
+                      child: Text(
+                          "Зареєструватися як Спеціаліст",
+                          style: TextStyle(fontSize: 11, color: theme.colorScheme.surfaceVariant.withOpacity(0.1)),
+                      ),
                     ),
                     const SizedBox(height: 50),
                   ],

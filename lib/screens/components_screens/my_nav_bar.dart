@@ -13,33 +13,40 @@ class MyNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 🚀 ПІДКЛЮЧАЄМО ТЕМУ
+    final theme = Theme.of(context);
 
     if (navItems.length < 2) {
       return SafeArea(
         child: Container(
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: Colors.grey.shade300, width: 0.5)),
+            border: Border(top: BorderSide(color: theme.colorScheme.outline.withOpacity(0.5), width: 0.5)),
           ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(height:65, child: Center(child: Text("Помилка завантаження\nнавігаційного бару", textAlign: TextAlign.center,)))
+          child: const SafeArea(
+              top: false,
+              child: SizedBox(
+                  height: 80,
+                  child: Center(
+                      child: Text("Помилка завантаження\nнавігаційного бару", textAlign: TextAlign.center)
+                  )
+              )
           ),
         ),
       );
     }
 
     return AnimatedSlide(
-      offset: isVisible ? Offset.zero : const Offset(0, 1.5), // Трохи далі ховаємо через марджини
+      offset: isVisible ? Offset.zero : const Offset(0, 1.5),
       duration: const Duration(milliseconds: 900),
       curve: Curves.fastOutSlowIn,
       child: SafeArea(
         top: false,
         child: Padding(
-          // Робимо відступи від країв екрана
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
           child: Container(
             decoration: BoxDecoration(
-              color: VigVamColors.backgroundColor.withOpacity(0.8), // Можна додати прозорості
+              // 🎨 Використовуємо surface з теми замість константи
+              color: theme.colorScheme.surface.withOpacity(0.8),
               borderRadius: BorderRadius.circular(40),
               boxShadow: [
                 BoxShadow(
@@ -49,34 +56,31 @@ class MyNavBar extends StatelessWidget {
                 )
               ],
             ),
-            // Кліпаємо вміст, щоб BottomNavigationBar не вилазив за закруглені краї
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),
               child: SizedBox(
-                height: 65, // Твоя ідеальна висота
+                // height: 50,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   child: Container(
+                    height: 53,
                     alignment: Alignment.center,
                     constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 30),
                     width: navItems.length * 80.0,
                     child: Theme(
-                      data: Theme.of(context).copyWith(
+                      data: theme.copyWith(
                         canvasColor: Colors.transparent,
                         splashColor: Colors.transparent,
                         highlightColor: Colors.transparent,
-                        // Стискаємо візуальні відступи
                         visualDensity: VisualDensity.compact,
                       ),
                       child: BottomNavigationBar(
                         currentIndex: currentIndex,
                         onTap: onTap,
-                        key: ValueKey('nav_bar_${navItems.length}'),
                         type: BottomNavigationBarType.fixed,
-                        selectedItemColor: VigVamColors.primaryThemeColor,
-                        unselectedItemColor: const Color.fromARGB(216, 99, 99, 99),
-                        // Екстремально компактні шрифти
+                        selectedItemColor: theme.colorScheme.primary,
+                        unselectedItemColor: theme.colorScheme.onSurface.withOpacity(0.6),
                         selectedFontSize: 9,
                         unselectedFontSize: 9,
                         selectedLabelStyle: const TextStyle(height: 0.8, fontSize: 9),
@@ -85,7 +89,7 @@ class MyNavBar extends StatelessWidget {
                         showUnselectedLabels: true,
                         elevation: 0,
                         backgroundColor: Colors.transparent,
-                        iconSize: 18, // Трохи менша іконка, щоб вліз текст
+                        iconSize: 16,
                         items: navItems,
                       ),
                     ),

@@ -7,12 +7,12 @@ import 'package:vigvam_manager/main%20copy.dart';
 import 'package:vigvam_manager/screens/auth/auth_client_screen.dart';
 import 'package:vigvam_manager/screens/auth/auth_employee_screen.dart';
 import 'package:vigvam_manager/screens/auth/login_screen.dart';
-import 'package:vigvam_manager/screens/employee/indexed_stack/settings_screens/organization_super_admin_panel_screen.dart';
-import 'package:vigvam_manager/screens/employee/indexed_stack/settings_screens/service_type_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/settings_screens/organization_super_admin_panel_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/settings_screens/service_type_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/main_employee_screen.dart';
 import 'package:vigvam_manager/screens/router_by_role_screen.dart';
 import 'package:vigvam_manager/service/api/storage_service.dart';
 
-import '../screens/employee/main_employee_screen.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

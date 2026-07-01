@@ -12,6 +12,7 @@ import 'package:vigvam_manager/configurations/app_router.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/service/auth_service.dart';
+import 'package:vigvam_manager/service/employee_service/organization/organization_service.dart';
 
 import '../../components_of_screens/vigvam_design/bubble_background.dart';
 import '../../dto/organization/organization_names_response_dto.dart';
@@ -40,6 +41,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
 
   bool _isLoading = true;
   final AuthService _authService = AuthService();
+  final OrganizationService _organizationService = OrganizationService();
 
   @override
   void initState() {
@@ -50,7 +52,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
 
   Future<void> _loadAllOrgName() async {
     try {
-      List<OrganizationNamesResponseDto> orgDto = await _authService.getAllOrganizationNames();
+      List<OrganizationNamesResponseDto> orgDto = await _organizationService.getAllOrganizationNames();
       final filteredOrgs = orgDto.where((orgDto)=>orgDto.organizationName != "Office").toList();
       setState(() {
         _organizations = filteredOrgs
@@ -113,7 +115,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
         "name": child.name.text.trim(),
         "lastName": child.lastName.text.trim(),
         "secondName": child.secondName.text.trim(),
-        "birthdayDate": VigVamRefactorForBackend.formatDateForBackend(child.birthday.text), // YYYY-MM-DD
+        "birthdayDate": VigVamRefactor.formatDateForBackend(child.birthday.text), // YYYY-MM-DD
         "interests": child.interests.text.trim(),
         "requestForLessons": child.request.text.trim(),
         "diagnosis": null,
@@ -145,6 +147,9 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 🚀 ПІДКЛЮЧАЄМО ТЕМУ
+    final theme = Theme.of(context);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: kIsWeb ? VigVamAppBar(showInWeb: true) : VigVamAppBar(),
@@ -165,64 +170,64 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
                       const SizedBox(height: 120),
                       const VigVamHeadlines(text: "Реєстрація клієнта\nVigVam.space"),
                       const SizedBox(height: 30),
+
+                      // Поля тепер використовують тему через context всередині VigVamInputField
                       VigVamInputField(
                         controller: _loginController,
                         labelText: "Логін",
-                        prefixIcon: const Icon(Icons.account_circle),
+                        prefixIcon: Icon(Icons.account_circle, color: theme.colorScheme.primary),
                       ),
                       const SizedBox(height: 10),
                       VigVamInputField(
                         controller: _passwordController,
                         labelText: "Пароль",
-                        prefixIcon: const Icon(Icons.vpn_key),
+                        prefixIcon: Icon(Icons.vpn_key, color: theme.colorScheme.primary),
                         isPassword: true,
                       ),
                       const SizedBox(height: 10),
-                      VigVamInputField(controller: _nameController, labelText: "Ваше ім'я", prefixIcon: const Icon(Icons.person)),
+                      VigVamInputField(
+                          controller: _nameController,
+                          labelText: "Ваше ім'я",
+                          prefixIcon: Icon(Icons.person, color: theme.colorScheme.primary)
+                      ),
                       const SizedBox(height: 10),
-                      VigVamInputField.getPhoneInput(_phoneController),
+                      VigVamInputField.getPhoneInput(context, _phoneController),
                       const SizedBox(height: 10),
+
                       VigVamInputField.getDropdownGeneric<int>(
+                        context: context,
                         placeholder: "Оберіть філію",
-                        icon: Icon(Icons.business_sharp),
-                        resultValue: _selectedOrganizationId,
+                        icon: Icon(Icons.business_sharp, color: theme.colorScheme.primary),
+                        startValue: _selectedOrganizationId,
                         items: _organizations,
-                        onChanged: (val) {
-                          setState(() {
-                            _selectedOrganizationId = val;
-                          });
-                        },
+                        onChanged: (val) => setState(() => _selectedOrganizationId = val),
                       ),
                       const SizedBox(height: 10),
+
                       VigVamInputField.getDropdownGeneric(
+                        context: context,
                         placeholder: "Звідки про нас дізнались?",
-                        icon: Icon(Icons.question_answer_outlined),
-                        resultValue: _selectedSource,
+                        icon: Icon(Icons.question_answer_outlined, color: theme.colorScheme.primary),
+                        startValue: _selectedSource,
                         items: _sources,
-                        onChanged: (val) {
-                          setState(() {
-                            _selectedSource = val;
-                          });
-                        },
+                        onChanged: (val) => setState(() => _selectedSource = val),
                       ),
+
                       const SizedBox(height: 15),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Expanded(child: Text("Дозвіл на фото/відео дитини в соц.мережі", style: TextStyle(fontSize: 14))),
+                          Expanded(
+                            child: Text("Дозвіл на фото/відео дитини в соц.мережі", style: theme.textTheme.bodyMedium),
+                          ),
                           Switch(
                             value: _photoPermission,
-                            activeColor: VigVamColors.primaryThemeColor,
-                            onChanged: (bool value) {
-                              setState(() {
-                                _photoPermission = value;
-                              });
-                            },
+                            onChanged: (bool value) => setState(() => _photoPermission = value),
                           ),
                         ],
                       ),
                       const SizedBox(height: 15),
-                      const Divider(color: Colors.grey),
+                      const Divider(),
                       const SizedBox(height: 30),
                       const VigVamHeadlines(text: "Зареєструвати дитину"),
                       const SizedBox(height: 15),

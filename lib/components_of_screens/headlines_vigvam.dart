@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
-
-import '../configurations/constants.dart';
+import 'package:flutter/material.dart'; // Додали імпорт матеріалу для роботи з Theme
 
 class VigVamHeadlines extends StatelessWidget {
   final String text;
@@ -10,16 +9,14 @@ class VigVamHeadlines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 🚀 ПІДКЛЮЧАЄМО ТЕМУ З MAIN.DART
+    final theme = Theme.of(context);
+
     return Center(
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: fontSize,
-          height: 1.25,
-          color: VigVamColors.primaryTextColor,
-          fontWeight: FontWeight.bold,
-        ),
+        style: theme.textTheme.titleLarge,
       ),
     );
   }
