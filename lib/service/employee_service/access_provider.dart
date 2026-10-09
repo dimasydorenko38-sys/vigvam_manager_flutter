@@ -1,24 +1,18 @@
 import 'dart:developer';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
-import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/dto/organization/organization_names_response_dto.dart';
-import 'package:vigvam_manager/dto/organization/organization_with_all_details_response_dto.dart';
-import 'package:vigvam_manager/dto/organization/price_organization_response_dto.dart';
-import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
-import 'package:vigvam_manager/dto/organization/setting_lessons_time_response_dto.dart';
 import 'package:vigvam_manager/dto/user/create_access_provider_response_dto.dart';
 import 'package:vigvam_manager/dto/user/role_user_response_dto.dart';
 import 'package:vigvam_manager/dto/user/user_data.dart';
-import 'package:vigvam_manager/service/api/api_service.dart';
 import 'package:vigvam_manager/service/employee_api_service.dart';
+import 'package:vigvam_manager/service/employee_service/lessons_services/lessons_service.dart';
 import 'package:vigvam_manager/service/employee_service/mock_data.dart';
 
 class AccessProvider extends ChangeNotifier {
-  final Dio _dio = ApiService().dio;
   final MockData _mockData = MockData();
+  final LessonsService _lessonsService = LessonsService();
 
   bool _isLoading = false;
   bool isDevProcess = false;
@@ -29,10 +23,22 @@ class AccessProvider extends ChangeNotifier {
 
   set selectedScreenIndex(int value) {
     _currentIndex = value;
-    notifyListeners(); // Це оновить всі екрани, що слухають провайдер
+    notifyListeners();
   }
 
   List<String> lessonTypes = [];
+  List<String> lessonStatuses = [];
+  List<String> lessonCategory = [];
+
+  void clear() {
+    _userData = UserData(login: "", name: "", lastName: ""); // або пустий об'єкт
+    _organizationNameList.clear();
+    _userAccess.clear();
+    lessonTypes.clear();
+    lessonStatuses.clear();
+    lessonCategory.clear();
+
+  }
 
   UserData _userData = UserData(login: "", name: "", lastName: "");
   List<OrganizationNamesResponseDto> _organizationNameList = [];
@@ -85,13 +91,6 @@ class AccessProvider extends ChangeNotifier {
     _selectedOrgId = orgId;
     _selectedRole = role;
     notifyListeners();
-  }
-
-  void clear() {
-    _userData = UserData(login: "", name: "", lastName: ""); // або пустий об'єкт
-    _organizationNameList = [];
-    _userAccess = {};
-    lessonTypes = [];
   }
 
   void setOrganization(int? orgId) {
@@ -154,6 +153,9 @@ class AccessProvider extends ChangeNotifier {
     if (_organizationNameList.isNotEmpty && !isDevTest) return;
     _isLoading = true;
     try {
+      loadLessonTypes();
+      loadLessonStatuses();
+      loadLessonCategory();
       if (isDevTest) {
         _userData = _mockData.userData;
         _organizationNameList = _mockData.organizationNameList;
@@ -164,7 +166,6 @@ class AccessProvider extends ChangeNotifier {
         _userData = createdAccessProvider.userData;
         _organizationNameList = createdAccessProvider.organizationNames;
         _userAccess = createdAccessProvider.userAccess;
-        await loadLessonTypes();
       }
 
       if (_organizationNameList.isNotEmpty) {
@@ -183,14 +184,30 @@ class AccessProvider extends ChangeNotifier {
     }
   }
 
-  Future<List<String>> loadLessonTypes() async {
-    if (isDevProcess) return _mockData.lessonTypes;
-    if (lessonTypes.isEmpty) {
-      var lessonTypesResponse = await _dio.get("/api/lesson/types");
-      List<dynamic> data = lessonTypesResponse.data;
-      lessonTypes = data.map((data) => (data.toString())).toList();
+  Future<void> loadLessonTypes() async {
+    if (isDevProcess){
+      lessonTypes = _mockData.lessonTypes;
+    } else{
+      if (lessonTypes.isEmpty) {
+        lessonTypes = await _lessonsService.loadLessonTypes();
+      }
     }
-    return lessonTypes;
+  }
+
+  void loadLessonStatuses() async {
+    if(isDevProcess){
+      lessonStatuses = _mockData.lessonStatuses;
+    }else {
+      lessonStatuses = await _lessonsService.loadLessonStatuses();
+    }
+  }
+
+  void loadLessonCategory() async {
+    if(isDevProcess){
+      lessonCategory = _mockData.lessonCategory;
+    } else {
+      lessonCategory = await _lessonsService.loadLessonCategory();
+    }
   }
 }
 

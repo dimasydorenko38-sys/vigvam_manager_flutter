@@ -3,14 +3,16 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
-import 'package:vigvam_manager/components_of_screens/info_screen.dart';
+import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
+import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
 import 'package:vigvam_manager/dto/user/employee_name_response_dto.dart';
-import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/all_employee_screen/full_data_contract_list_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/all_employee_screen/active_contract_list_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/employee_screens/contract_list_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/main_employee_screen.dart';
 import 'package:vigvam_manager/service/employee_service/access_provider.dart';
 import 'package:vigvam_manager/service/employee_service/data_provider.dart';
 import 'package:vigvam_manager/service/employee_service/employee/employee_api_service.dart';
@@ -32,13 +34,17 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
   int? _sortColumnIndex;
   bool _isAscending = true;
 
-  void _loadCurrentEmployeeNames(int? selectedOrgId, DataProvider dataProvider, AccessProvider accessProvider) async {
-    if (_lastLoadedOrgId == selectedOrgId) return;
+  void _loadCurrentEmployeeNames(
+    int? selectedOrgId,
+    DataProvider dataProvider,
+    AccessProvider accessProvider, {
+    bool forceReload = false,
+  }) async {
+    if (!forceReload && _lastLoadedOrgId == selectedOrgId) return;
 
     if (accessProvider.isDevProcess) {
       _currentEmployeeList = MockData().allEmployeeEntityByOrgMap[selectedOrgId] ?? [];
       _lastLoadedOrgId = selectedOrgId; // Оновлюємо кеш
-      setState(() {});
     } else {
       if (_isLoading) return;
 
@@ -56,12 +62,12 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
         _isLoading = false;
       }
 
-      _currentEmployeeList = dataProvider.allEmployeeNamesByOrgMap[selectedOrgId] ?? [];
+      _currentEmployeeList = dataProvider.allEmployeeEntityByOrgMap[selectedOrgId] ?? [];
       _lastLoadedOrgId = accessProvider.selectedOrgId!; // ТІЛЬКИ ПІСЛЯ успішного запиту
 
       _isLoading = false;
-      setState(() {});
     }
+    if (mounted) setState(() {});
   }
 
   @override
@@ -83,15 +89,7 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
       _loadCurrentEmployeeNames(accessProvider.selectedOrgId, dataProvider, accessProvider);
     }
   }
-
-  bool isChecked = false;
-
-  void handleCheckboxChanged(bool? newValue) {
-    setState(() {
-      isChecked = newValue ?? false;
-      log("Стан чекбоксу: $isChecked");
-    });
-  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -99,47 +97,46 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
     final AccessProvider accessProvider = context.watch<AccessProvider>();
     final DataProvider dataProvider = context.watch<DataProvider>();
 
-    return Material(
-      color: Colors.transparent,
-      child: Column(
-        children: [
-          SizedBox(height: 30),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 5.0,
-              children: [
-                Row(
-                  spacing: 20,
-                  children: [
-                    Switch(
-                      value: _viewWithOutContract,
-                      onChanged: (val) {
-                        setState(() {
-                          _viewWithOutContract = val;
-                          _lastLoadedOrgId = null; // Примусовий скид, щоб запит виконавсь знову
-                        });
-                        // Викликаємо оновлення даних
-                        final accessProvider = context.read<AccessProvider>();
-                        final dataProvider = context.read<DataProvider>();
-                        if (val) {
-                          _loadCurrentEmployeeNames(0, dataProvider, accessProvider);
-                        } else {
-                          _loadCurrentEmployeeNames(accessProvider.selectedOrgId, dataProvider, accessProvider);
-                        }
-                      },
-                    ),
-                    Text("показати без посад", style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary)),
-                  ],
-                ),
-              ],
+    return  VigVamIndexStackPage(
+        child: Column(
+          children: [
+            SizedBox(height: 30),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 5.0,
+                children: [
+                  Row(
+                    spacing: 20,
+                    children: [
+                      Switch(
+                        value: _viewWithOutContract,
+                        onChanged: (val) {
+                          setState(() {
+                            _viewWithOutContract = val;
+                            _lastLoadedOrgId = null; // Примусовий скид, щоб запит виконавсь знову
+                          });
+                          // Викликаємо оновлення даних
+                          final accessProvider = context.read<AccessProvider>();
+                          final dataProvider = context.read<DataProvider>();
+                          if (val) {
+                            _loadCurrentEmployeeNames(0, dataProvider, accessProvider);
+                          } else {
+                            _loadCurrentEmployeeNames(accessProvider.selectedOrgId, dataProvider, accessProvider);
+                          }
+                        },
+                      ),
+                      Text("показати без посад", style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary)),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          _buildTableData(_currentEmployeeList),
-        ],
-      ),
-    );
+            _buildTableData(_currentEmployeeList),
+          ],
+        ),
+      );
   }
 
   void openDetails(int employeeId) {
@@ -147,7 +144,7 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
       showDialog(
         context: context,
         useSafeArea: false,
-        builder: (context) => AllEmployeeContractsListScreen(employeeId: employeeId),
+        builder: (context) => ActiveContractListScreen(employeeId: employeeId),
       );
     } else {
       if (mounted) VigVamDialogs.showCustomSnackBar(context, "Не вдалось завантажити дані", isError: true);
@@ -221,6 +218,7 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
           }),
           DataColumn(label: Text("Посади")),
           DataColumn(label: Text("")),
+          DataColumn(label: Text("Cтатус")),
         ],
         rows: cardDataModelList.map((model) {
           return DataRow(
@@ -234,7 +232,7 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
                   onPressed: () {
                     openDetails(model.id);
                   },
-                  icon: Icon(Icons.featured_play_list_outlined),
+                  icon: Icon(Icons.create_outlined),
                 ),
               ),
               DataCell(
@@ -243,6 +241,22 @@ class _AllEmployeeScreenState extends State<AllEmployeeScreen> {
                     showInfoDialog(model.id);
                   },
                   icon: Icon(Icons.info_outline),
+                ),
+              ),
+              DataCell(
+                VigVamInputField.genericSwitch(
+                  context: context,
+                  initialState: model.isEnabled!,
+                  onActivate: () async => _employeeApiService.enableEmployee(model.id),
+                  onDeactivate: () async => _employeeApiService.disableEmployee(model.id),
+                  onComplete: (res) => {
+                    if (res) {setState(() {
+                      DataProvider dp = context.read<DataProvider>();
+                      dp.allEmployeeEntityByOrgMap.clear();
+                      _loadCurrentEmployeeNames(dp.accessProvider.selectedOrgId, dp, dp.accessProvider, forceReload: true);
+                      _viewWithOutContract = false;
+                    })},
+                  },
                 ),
               ),
             ],

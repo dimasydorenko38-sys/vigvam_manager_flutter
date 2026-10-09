@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:collection/collection.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
@@ -9,8 +11,20 @@ class UpdateContractWithOutSalaryRequestDto {
   Status status;
 
   static UpdateContractWithOutSalaryRequestDto fromCardModel(CardDataModel model) {
+    final rawValue = model.fields.firstWhereOrNull((f) => f.key == "masterEmployee")?.value;
+    log("DEBAG => $rawValue");
+    int? masterId;
+    if (rawValue != null) {
+      if (rawValue is int) {
+        masterId = rawValue;
+      } else {
+        masterId = int.tryParse(rawValue.toString());
+      }
+    }
+    log("DEBAG => ${masterId.toString()}");
     return UpdateContractWithOutSalaryRequestDto(
       id: model.id,
+      masterEmployee: masterId,
       role: model.fields
           .firstWhereOrNull((f) => f.key == 'role')
           ?.value,
@@ -77,8 +91,8 @@ class UpdateContractWithOutSalaryRequestDto {
     return {
       'id': this.id,
       'masterEmployee': this.masterEmployee,
-      'role': this.role,
-      'status': this.status,
+      'role': this.role.contains('.') ? this.role.split('.').last : this.role,
+      'status': (this.status as Enum).name,
     };
   }
 

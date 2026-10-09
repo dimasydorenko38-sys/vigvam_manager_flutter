@@ -18,7 +18,6 @@ import 'package:vigvam_manager/service/employee_service/access_provider.dart';
 import 'package:vigvam_manager/service/employee_service/data_provider.dart';
 import 'package:vigvam_manager/service/employee_service/mock_data.dart';
 import 'package:vigvam_manager/service/employee_service/organization/organization_service.dart';
-import 'package:vigvam_manager/service/employee_service/organization/service-type_api_service.dart';
 
 class AddOrUpdateOrganizationScreen extends StatefulWidget {
   final int? initialOrgId;
@@ -78,7 +77,6 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
 
   @override
   Widget build(BuildContext context) {
-    // 🚀 ПІДКЛЮЧАЄМО ТЕМУ
     final theme = Theme.of(context);
     _serviceTypes = context.read<DataProvider>().activeServiceTypes;
 
@@ -146,10 +144,11 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
   Future<void> _loadAllData() async {
     AccessProvider accessProvider = context.read<AccessProvider>();
     DataProvider dataProvider = context.read<DataProvider>();
-    lessonTypes = await accessProvider.loadLessonTypes();
+    await accessProvider.loadLessonTypes();
+    lessonTypes = accessProvider.lessonTypes;
 
-      await dataProvider.loadActiveServiceType();
-      setState(() {});
+    await dataProvider.loadActiveServiceType();
+    setState(() {});
 
     bool isLoadService = await dataProvider.loadActiveServiceType();
     if(!isLoadService){
@@ -191,16 +190,11 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
   void _addLessonType(String type, {SettingLessonsTimeResponseDto? dto}) {
     // Створюємо набір контролерів для нової картки
     _lessonSettings[type] = {
-      "firstHour": TextEditingController(text: dto != null ? _formatTime(dto.firstHourOfWork) : ""),
-      "lastHour": TextEditingController(text: dto != null ? _formatTime(dto.lastHourOfWork) : ""),
+      "firstHour": TextEditingController(text: dto != null ? FieldMetadata.formatTimeOfDay(dto.firstHourOfWork) : ""),
+      "lastHour": TextEditingController(text: dto != null ? FieldMetadata.formatTimeOfDay(dto.lastHourOfWork) : ""),
       "duration": TextEditingController(text: dto?.lessonDurationMinutes.toString() ?? ""),
       "break": TextEditingController(text: dto?.breakDurationMinutes.toString() ?? ""),
     };
-  }
-
-  String _formatTime(TimeOfDay? time) {
-    if (time == null) return "";
-    return "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}";
   }
 
   Widget _buildMainInfoCard(ThemeData theme) {
@@ -424,7 +418,6 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
     );
   }
 
-  // Допоміжний метод для парсингу часу
   TimeOfDay _parseTimeOfDay(String value) {
     try {
       final parts = value.split(':');
@@ -634,8 +627,7 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
                   context,
                   controllers["date"]!,
                   "Дата активації",
-                  initialDate: DateTime.now()
-                ),
+                  initialDate: DateTime.now().add(const Duration(days: 1))                ),
               ),
               SizedBox(width: 15),
               Expanded(
@@ -643,7 +635,6 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
                   context: context,
                   controller: controllers["time"]!,
                   labelText: "Час активації",
-                  initialTimer: Duration(hours: 00, minutes: 00),
                 ),
               ),
             ],

@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
-import 'package:vigvam_manager/dto/request/update_employee_response_dto.dart';
+import 'package:vigvam_manager/dto/request/employee/update_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
 import 'package:vigvam_manager/dto/user/employee_name_response_dto.dart';
 import 'package:vigvam_manager/service/api/api_service.dart';
@@ -59,7 +59,7 @@ class EmployeeApiService {
 
   Future<List<EmployeeEntity>> getAllEmployeeByOrgId(int orgId) async {
     try{
-      final response = await _dio.get("/api/contract/all_by_org", queryParameters: {'organizationId': orgId});
+      final response = await _dio.get("/api/contract/all_active_by_org", queryParameters: {'organizationId': orgId});
       final List<dynamic> data = response.data;
       return data.map((data) => EmployeeEntity.fromMap(data as Map<String, dynamic>)).toList();
     }catch(e){
@@ -76,6 +76,37 @@ class EmployeeApiService {
     }catch(e){
       log("Error in getAllEmployeeNamesByOrgId");
       return [];
+    }
+  }
+
+  Future<bool> enableEmployee(int id) async {
+    try{
+      await _dio.post("/api/employee/enable", queryParameters: {"id": id});
+      return true;
+    }catch(e){
+      log("$e");
+      return false;
+    }
+  }
+
+  Future<bool> disableEmployee(int id) async {
+    try{
+      await _dio.post("/api/employee/disable", queryParameters: {"id": id});
+      return true;
+    }catch(e){
+      log("$e");
+      return false;
+    }
+  }
+
+  Future<Set<EmployeeEntity>> getAllEmployeeEntity() async {
+    try{
+      final response = await _dio.get("/api/employee/all");
+      final List<dynamic> data = response.data;
+      return data.map((data) => EmployeeEntity.fromMap(data as Map<String, dynamic>)).toSet();
+    }catch(e){
+      log("$e");
+      return {};
     }
   }
 } 

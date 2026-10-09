@@ -1,7 +1,7 @@
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
 
-import '../../configurations/enum/status_enum.dart';
+import '../../../configurations/enum/status_enum.dart';
 
 class UpdateEmployeeResponseDto {
   int id;

@@ -1,17 +1,18 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/configurations/enum/role_user_enum.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
+import 'package:vigvam_manager/configurations/field_metadata.dart';
+import 'package:vigvam_manager/dto/organization/organization_names_response_dto.dart';
 import 'package:vigvam_manager/dto/selectable_item_dto.dart';
+import 'package:vigvam_manager/dto/user/employee_entity.dart';
 import 'package:vigvam_manager/dto/user/salary_response_dto.dart';
+import 'package:vigvam_manager/service/employee_service/access_provider.dart';
 import 'package:vigvam_manager/service/employee_service/data_provider.dart';
-import 'package:vigvam_manager/service/employee_service/employee/employee_api_service.dart';
 
 class ContractEmployeeResponseDto {
-
-  final EmployeeApiService _employeeApiService = EmployeeApiService();
-
   int id;
   int employee;
   int organization;
@@ -33,9 +34,7 @@ class ContractEmployeeResponseDto {
     List<SelectableGenericItem> dropdownRoles = RoleUser.values.map((r) => SelectableGenericItem.fromRoleUser(r)).toList();
     List<SelectableGenericItem> dropdownEmployee = context
         .read<DataProvider>()
-        .allEmployeeNamesByOrgMap
-        .values
-        .expand((list) => list)
+        .getAllEmployeeEntity()
         .map((e) => SelectableGenericItem.fromEmployeeEntity(e))
         .toList();
 
@@ -44,14 +43,34 @@ class ContractEmployeeResponseDto {
       isEnabled: status == Status.ENABLED,
       fields: [
         CardField(key: "role", value: role, isDropdown: true, dropdownItems: dropdownRoles),
-        if (masterEmployee != null)
-          CardField(key: "masterEmployee", value: masterEmployee, isDropdown: true, dropdownItems: dropdownEmployee),
+        CardField(key: "masterEmployee", value: masterEmployee, isDropdown: true, dropdownItems: dropdownEmployee),
+      ],
+    );
+  }
+
+  CardDataModel toCardModelToCreate(BuildContext context) {
+    DataProvider dataProvider = context.read<DataProvider>();
+    AccessProvider accessProvider = context.read<AccessProvider>();
+
+    List<SelectableGenericItem> dropdownRoles = RoleUser.values.map((r) => SelectableGenericItem.fromRoleUser(r)).toList();
+    List<SelectableGenericItem> dropdownEmployee = dataProvider.getAllEmployeeEntity()
+        .map((e) => SelectableGenericItem.fromEmployeeEntity(e))
+        .toList();
+    List<SelectableGenericItem> dropdownOrgs = accessProvider.currentAuditorOrgList
+        .map((o) => SelectableGenericItem.fromOrganizationResponseDto(o))
+        .toList();
+
+    return CardDataModel(
+      id: id,
+      fields: [
+        CardField(key: "organization", value: accessProvider.selectedOrgId, isDropdown: true, dropdownItems: dropdownOrgs),
+        CardField(key: "role", value: role, isDropdown: true, dropdownItems: dropdownRoles),
+        CardField(key: "masterEmployee", value: masterEmployee, isDropdown: true, dropdownItems: dropdownEmployee),
       ],
     );
   }
 
   CardDataModel toCardModelForInfo() {
-
     return CardDataModel(
       id: id,
       fields: [
@@ -65,6 +84,36 @@ class ContractEmployeeResponseDto {
     );
   }
 
+  CardDataModel toCardModelView(DataProvider dataProvider) {
+    List<EmployeeEntity> employeeList = dataProvider.allEmployeeEntityByOrgMap.values.expand((list) => list).toList();
+    EmployeeEntity? currentMasterEmp = employeeList.firstWhereOrNull((e) => e.id == masterEmployee);
+
+    return CardDataModel(
+      id: id,
+      isEnabled: status == Status.ENABLED,
+      fields: [
+        CardField(key: "role", value: FieldMetadata.roleUserTranslations[role.name]),
+        CardField(key: "masterEmployee", value: "${currentMasterEmp?.lastName} ${currentMasterEmp?.name}"),
+      ],
+    );
+  }
+
+  CardDataModel toCardModelWithOrgView(DataProvider dataProvider) {
+    List<EmployeeEntity> employeeList = dataProvider.allEmployeeEntityByOrgMap.values.expand((list) => list).toList();
+    EmployeeEntity? currentMasterEmp = employeeList.firstWhereOrNull((e) => e.id == masterEmployee);
+    OrganizationNamesResponseDto? organizationNamesResponseDto = dataProvider.accessProvider.organizationNameList.firstWhereOrNull((o)=>o.id == organization);
+    String orgName = organizationNamesResponseDto == null ? "Id: $organization" : "${organizationNamesResponseDto.organizationName} (${organizationNamesResponseDto.organizationCity})";
+
+    return CardDataModel(
+      id: id,
+      isEnabled: status == Status.ENABLED,
+      fields: [
+        CardField(key: 'organization', value: orgName),
+        CardField(key: "role", value: FieldMetadata.roleUserTranslations[role.name]),
+        CardField(key: "masterEmployee", value: "${currentMasterEmp?.lastName} ${currentMasterEmp?.name}"),
+      ],
+    );
+  }
 
   //<editor-fold desc="Data Methods">
   ContractEmployeeResponseDto({
@@ -87,20 +136,7 @@ class ContractEmployeeResponseDto {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ContractEmployeeResponseDto &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          employee == other.employee &&
-          organization == other.organization &&
-          masterEmployee == other.masterEmployee &&
-          salary == other.salary &&
-          role == other.role &&
-          disableDate == other.disableDate &&
-          activatedDate == other.activatedDate &&
-          createdAt == other.createdAt &&
-          createdBy == other.createdBy &&
-          lastModifiedBy == other.lastModifiedBy &&
-          lastModifiedDate == other.lastModifiedDate &&
-          status == other.status);
+          id == other.id);
 
   @override
   int get hashCode =>
@@ -194,9 +230,9 @@ class ContractEmployeeResponseDto {
       organization: map['organization'] as int,
       // Дозволяємо null для masterEmployee
       masterEmployee: map['masterEmployee'] as int?,
-      salary: (map['salary'] as List<dynamic>?)
-          ?.map((item) => SalaryResponseDto.fromMap(item as Map<String, dynamic>))
-          .toList() ?? [],
+      salary:
+          (map['salary'] as List<dynamic>?)?.map((item) => SalaryResponseDto.fromMap(item as Map<String, dynamic>)).toList() ??
+          [],
       role: RoleUser.values.byName(map['role'] as String),
       disableDate: map['disableDate'] != null ? DateTime.tryParse(map['disableDate']) : null,
       activatedDate: map['activatedDate'] != null ? DateTime.tryParse(map['activatedDate']) : null,

@@ -26,7 +26,7 @@ class EmployeeEntity {
     final AccessProvider accessProvider = context.read<AccessProvider>();
     dataProvider.loadEmployeeNamesByOrg(accessProvider.selectedOrgId);
     final List<EmployeeNameResponseDto> employeeList =
-        dataProvider.employeeActiveNamesByOrgMap[accessProvider.selectedOrgId] ?? [];
+        dataProvider.employeeNamesByOrgMap[accessProvider.selectedOrgId] ?? [];
 
     String getEmployeeFullName(int id) {
       try {
@@ -61,7 +61,7 @@ class EmployeeEntity {
     final AccessProvider accessProvider = context.read<AccessProvider>();
     dataProvider.loadAllEmployeeByOrg(accessProvider.selectedOrgId);
     final List<EmployeeEntity> employeeList =
-        dataProvider.allEmployeeNamesByOrgMap[accessProvider.selectedOrgId] ?? [];
+        dataProvider.allEmployeeEntityByOrgMap[accessProvider.selectedOrgId] ?? [];
 
     String getEmployeeFullName(int id) {
       try {
@@ -92,6 +92,23 @@ class EmployeeEntity {
       id: id,
       // isEnabled: status.name == "ENABLED",
       fields: [
+
+        CardField(key: "name", value: name),
+        CardField(key: "lastName", value: lastName),
+        CardField(key: "birthday", value: FieldMetadata.formatDate(birthday), isDatePicker: true),
+        CardField(key: "phone", value: phone, keyboardType: TextInputType.phone),
+      ],
+    );
+  }
+
+  CardDataModel toCardDataModelForUpdateByAdmin() {
+
+    return CardDataModel(
+      id: id,
+      isEnabled: status.name == "ENABLED",
+      fields: [
+        CardField(key: "login", value: login),
+        CardField(key: "password", value: password),
         CardField(key: "name", value: name),
         CardField(key: "lastName", value: lastName),
         CardField(key: "birthday", value: FieldMetadata.formatDate(birthday), isDatePicker: true),

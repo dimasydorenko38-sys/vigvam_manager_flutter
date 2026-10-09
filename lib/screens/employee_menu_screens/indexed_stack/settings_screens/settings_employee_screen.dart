@@ -31,7 +31,7 @@ class SettingsEmployeeScreen extends StatelessWidget {
             _buildAdminPanel(context),
 
             const SizedBox(height: 30),
-            ButtonAsLoginVigVam.white(width: 300, text: "Оновити всі дані", onPressed: context.read<DataProvider>().clear),
+            VigVamReloadButton(onPressed: context.read<DataProvider>().clear),
             ButtonAsLoginVigVam(
               width: 300,
               text: "Вийти",
@@ -57,34 +57,38 @@ class SettingsEmployeeScreen extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
-          // spacing: 10, // Якщо ви використовуєте Flutter 3.24+, це чудово
+          spacing: 10,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               "Картка засновника".toUpperCase(),
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.grey[700]),
             ),
-            const SizedBox(height: 10), // Якщо версія Flutter старіша за 3.24
 
             ButtonAsLoginVigVam.white(
               width: double.infinity,
               text: "Послуги мережі",
               onPressed: () => context.push(AppRouter.serviceTypeScreenFullUrl),
             ),
-            const SizedBox(height: 10),
 
             ButtonAsLoginVigVam.white(
               width: double.infinity,
               text: "Організації мережі",
               onPressed: () => context.push(AppRouter.organizationSuperAdminPanelScreenFullUrl),
             ),
-            const SizedBox(height: 10),
 
             ButtonAsLoginVigVam.white(
               width: double.infinity,
-              text: "Персонал",
+              text: "Персонал мережі",
               onPressed: () {
-                // Логіка для персоналу
+                context.push(AppRouter.personalSuperAdminPanelScreenFullUrl);
+              },
+            ),
+            ButtonAsLoginVigVam.white(
+              width: double.infinity,
+              text: "Клієнти мережі",
+              onPressed: () {
+                context.push(AppRouter.clientSuperAdminPanelScreenFullUrl);
               },
             ),
           ],

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
-import 'package:vigvam_manager/components_of_screens/info_screen.dart';
+import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/bubble_background.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
@@ -14,7 +14,7 @@ import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
-import 'package:vigvam_manager/dto/request/update_employee_response_dto.dart';
+import 'package:vigvam_manager/dto/request/employee/update_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/contract_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
 import 'package:vigvam_manager/dto/user/salary_response_dto.dart';
@@ -89,14 +89,6 @@ class _ContractsListScreenState extends State<ContractsListScreen> {
         VigVamDialogs.showCustomSnackBar(context, "Помилка завантаження послуг (активних)");
       }
     }
-
-    // final services = await dataProvider.loadActiveServiceType();
-    // if (mounted) {
-    //   setState(() {
-    //     // 3. Оновлюємо локальну змінну і викликаємо перемалювання
-    //     _services = services;
-    //   });
-    // }
   }
 
   @override
@@ -133,7 +125,7 @@ class _ContractsListScreenState extends State<ContractsListScreen> {
                 );
               }
               ContractEmployeeResponseDto currentContract = contractList[index - 1];
-              CardDataModel model = currentContract.toCardModel(context);
+              CardDataModel model = currentContract.toCardModelView(dataProvider);
               return Padding(
                 padding: const EdgeInsets.all(14.0),
                 child: Container(

@@ -5,17 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
-import 'package:vigvam_manager/components_of_screens/generic_option_picker.dart';
-import 'package:vigvam_manager/components_of_screens/info_screen.dart';
+import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/bubble_background.dart';
-import 'package:vigvam_manager/configurations/constants.dart';
+import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
+import 'package:vigvam_manager/configurations/enum/role_user_enum.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
-import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
-import 'package:vigvam_manager/dto/request/update_contract_without_salary_request_dto.dart';
-import 'package:vigvam_manager/dto/request/update_employee_response_dto.dart';
+import 'package:vigvam_manager/dto/request/employee/update_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/contract_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
 import 'package:vigvam_manager/dto/user/salary_response_dto.dart';
@@ -24,17 +22,19 @@ import 'package:vigvam_manager/service/employee_service/data_provider.dart';
 import 'package:vigvam_manager/service/employee_service/employee/contract_api_service.dart';
 import 'package:vigvam_manager/service/employee_service/employee/employee_api_service.dart';
 import 'package:vigvam_manager/service/employee_service/mock_data.dart';
+import 'create_update_contract_screen.dart';
 
-class AllEmployeeContractsListScreen extends StatefulWidget {
+class ActiveContractListScreen extends StatefulWidget {
   final int employeeId;
+  final bool allContract;
 
-  const AllEmployeeContractsListScreen({super.key, required this.employeeId});
+  const ActiveContractListScreen({super.key, required this.employeeId, this.allContract = false});
 
   @override
-  State<AllEmployeeContractsListScreen> createState() => _AllEmployeeContractsListScreenState();
+  State<ActiveContractListScreen> createState() => _ActiveContractListScreenState();
 }
 
-class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsListScreen> {
+class _ActiveContractListScreenState extends State<ActiveContractListScreen> {
   final EmployeeApiService _employeeApiService = EmployeeApiService();
   final ContractApiService _contractApiService = ContractApiService();
 
@@ -70,8 +70,8 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
     });
   }
 
-  void _contractListLoad(BuildContext context, int employeeId) async {
-    if (contractList.isNotEmpty) return;
+  void _contractListLoad(BuildContext context, int employeeId, {bool forceUpdate = false}) async {
+    if (contractList.isNotEmpty && !forceUpdate) return;
     AccessProvider accessProvider = context.read<AccessProvider>();
     int? selectedOrg = accessProvider.selectedOrgId;
     if (selectedOrg == null) return;
@@ -79,7 +79,11 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
       contractList.add(MockData().contract);
       return;
     }
-    contractList = await _contractApiService.getActiveContractsByOrgId(employeeId, selectedOrg, Status.ENABLED);
+    if(widget.allContract){
+      contractList = await _contractApiService.getAllContractsByEmpId(employeeId);
+    }else{
+      contractList = await _contractApiService.getActiveContractsByOrgId(employeeId, selectedOrg, Status.ENABLED);
+    }
     setState(() {});
   }
 
@@ -90,14 +94,6 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
         VigVamDialogs.showCustomSnackBar(context, "Помилка завантаження послуг (активних)");
       }
     }
-
-    // final services = await dataProvider.loadActiveServiceType();
-    // if (mounted) {
-    //   setState(() {
-    //     // 3. Оновлюємо локальну змінну і викликаємо перемалювання
-    //     _services = services;
-    //   });
-    // }
   }
 
   @override
@@ -105,6 +101,7 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
     final AccessProvider accessProvider = context.watch<AccessProvider>();
     final DataProvider dataProvider = context.read<DataProvider>();
     final theme = Theme.of(context);
+    CardDataModel modelView;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -121,7 +118,11 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
                 return _buildEmployeeCard(accessProvider, context);
               }
               ContractEmployeeResponseDto currentContract = contractList[index - 1];
-              CardDataModel model = currentContract.toCardModel(context);
+              if(widget.allContract) {
+                   modelView = currentContract.toCardModelWithOrgView(dataProvider);}
+              else {
+                 modelView = currentContract.toCardModelView(dataProvider);
+              }
               return Padding(
                 padding: const EdgeInsets.all(14.0),
                 child: Container(
@@ -131,25 +132,13 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
                   ),
                   child: Column(
                     children: [
-                      DynamicUpdateCard(
-                        cardDataModel: model,
-                        onPressButton: (model) {
-                          _updateContract(model);
-                        },
+                      DynamicViewCard(
                         viewId: true,
-                        viewInfo: true,
-                        onPressInfo: () => _buildInfoDialog(currentContract.toCardModelForInfo()),
+                        cardDataModel: modelView,
+                        onPressButton: () => {_createOrUpdateContract(currentContract, employeeEntity?.id)},
                       ),
-                      VigVamReloadButton(
-                        title: "Додати ЗП",
-                        icon: Icons.add_circle_outline,
-                        onPressed: () => {
-                          //TODO
-                          _createOrUpdateContract(currentContract, employeeEntity?.id),
-                        },
-                      ),
+
                       _buildSalaryTable(currentContract.salary),
-                      // SalaryDataTable(salaries: currentContract.salary, dataProvider: dataProvider),
                       const SizedBox(height: 20),
                     ],
                   ),
@@ -168,9 +157,12 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
       child: Column(
         children: [
           Text("Адмін Панель"),
-          _employeeInfoCard(employeeEntity),
+          _employeeDataCard(employeeEntity),
           const Divider(),
           SizedBox(height: 20),
+          if(widget.allContract)
+            Text("Усі посади", style: Theme.of(context).textTheme.titleMedium)
+          else
           Text(
             'Посади по філії "${accessProvider.organizationNameList.firstWhere((org) => org.id == accessProvider.selectedOrgId).organizationName}"',
             style: Theme.of(context).textTheme.titleMedium,
@@ -179,7 +171,24 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
             title: "Додати посаду",
             icon: Icons.add_circle_outline,
             onPressed: () {
-              //TODO
+              _createOrUpdateContract(
+                ContractEmployeeResponseDto(
+                  id: 0,
+                  employee: widget.employeeId,
+                  organization: accessProvider.selectedOrgId!,
+                  masterEmployee: null,
+                  salary: [],
+                  role: RoleUser.EMPLOYEE,
+                  disableDate: null,
+                  activatedDate: null,
+                  createdAt: null,
+                  createdBy: null,
+                  lastModifiedBy: null,
+                  lastModifiedDate: null,
+                  status: Status.ENABLED,
+                ),
+                widget.employeeId,
+              );
             },
           ),
         ],
@@ -187,18 +196,30 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
     );
   }
 
-  Widget _employeeInfoCard(EmployeeEntity? employeeEntity) {
+  Widget _employeeDataCard(EmployeeEntity? employeeEntity) {
     if (employeeEntity == null) {
       return Text("Дані Спеціаліста порожні");
     } else {
-      CardDataModel cardDataModel = employeeEntity.toCardDataModelForUpdate();
+      CardDataModel cardDataModel = employeeEntity.toCardDataModelForUpdateByAdmin();
       return DynamicUpdateCard(
+        viewId: true,
         cardDataModel: cardDataModel,
         onPressButton: (model) {
           _updateEmployee(model);
         },
+        viewInfo: true,
+        onPressInfo: () => _buildInfoDialog(employeeEntity.toCardDataModelAllData(context)),
         buttonText: "Редагувати",
         buttonIcon: Icons.cloud_upload,
+        customStatusWidget: VigVamInputField.genericSwitch(
+          context: context,
+          initialState: cardDataModel.isEnabled ?? false,
+          onActivate: () async => _employeeApiService.enableEmployee(cardDataModel.id),
+          onDeactivate: () async => _employeeApiService.disableEmployee(cardDataModel.id),
+          onComplete: (res) => {
+            if (res) {setState(() {})},
+          },
+        ),
       );
     }
   }
@@ -275,6 +296,7 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
           const DataColumn(label: Text("Тип")),
           DataColumn(label: const Text("Сума")),
           DataColumn(label: const Text("Премія")),
+          DataColumn(label: const Text("У вихідні")),
           const DataColumn(label: Text("")),
         ],
         rows: salaries.map((salary) {
@@ -286,10 +308,24 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
               DataCell(Text("${FieldMetadata.lessonTypeTranslations[salary.lessonType]}")),
               DataCell(Text("${salary.value}")),
               DataCell(Text("${salary.premiumValue}")),
+              DataCell(Text("${salary.weekendValue}")),
               DataCell(
                 Row(
                   children: [
-                    IconButton(icon: const Icon(Icons.edit), onPressed: () {}),
+                    IconButton(
+                      icon: const Icon(Icons.edit),
+                      onPressed: () {
+                        // showDialog(
+                        //   useSafeArea: false,
+                        //   context: context,
+                        //   builder: (context) => SalaryUpdateScreen(salary),
+                        // );
+                        showDialog(
+                          context: context,
+                          builder: (context) => InfoDialog(widget: _buildUpdateCardSalary(salary)),
+                        );
+                      },
+                    ),
                     IconButton(icon: const Icon(Icons.info_outline), onPressed: () => _buildSalaryInfo(salary)),
                   ],
                 ),
@@ -314,109 +350,53 @@ class _AllEmployeeContractsListScreenState extends State<AllEmployeeContractsLis
     );
   }
 
-  void _updateContract(CardDataModel model) async {
-    UpdateContractWithOutSalaryRequestDto dto = UpdateContractWithOutSalaryRequestDto.fromCardModel(model);
-    bool res = await _contractApiService.updateContractWithOutSalary(dto);
-    if (!res) {
-      if (mounted) VigVamDialogs.showCustomSnackBar(context, "Не вдалось оновити контракт", isError: true);
-    } else {
-      if (mounted) VigVamDialogs.showCustomSnackBar(context, "Дані оновлено");
-      setState(() {});
-    }
-  }
-
   Future<void> _createOrUpdateContract(ContractEmployeeResponseDto? currentContract, int? employeeId) async {
-    // Відкриваємо діалог і чекаємо на результат
     final result = await showDialog<bool>(
       context: context,
       useSafeArea: false,
       builder: (context) => CreateContractDialog(contract: currentContract, employeeId: employeeId),
     );
-
-    // Перевіряємо, чи повернув діалог результат (наприклад, true, якщо успішно оновлено)
     if (result == true && mounted) {
       VigVamDialogs.showCustomSnackBar(context, "Контракт успішно збережено!");
-      // Тут можна викликати оновлення списку, якщо потрібно
-      // _loadCurrentEmployeeNames(...);
-    }
-  }
-}
-
-class CreateContractDialog extends StatefulWidget {
-  final ContractEmployeeResponseDto? contract;
-  final int? employeeId;
-
-  const CreateContractDialog({super.key, this.contract, this.employeeId});
-
-  @override
-  State<CreateContractDialog> createState() => _CreateContractDialogState();
-}
-
-class _CreateContractDialogState extends State<CreateContractDialog> {
-  CardDataModel? contractModel;
-  List<ServiceTypeResponseDto> selectedServiceList = [];
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.contract != null) {
-      contractModel = widget.contract!.toCardModel(context);
-      context.read<DataProvider>().loadAllServiceType();
+      _contractListLoad(context, widget.employeeId, forceUpdate: true);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final DataProvider dataProvider = context.read<DataProvider>();
-    return Scaffold(
-      appBar: AppBar(title: Text("Редагування контракту")),
-      body: SingleChildScrollView(
-        child: Column(
+  Widget _buildUpdateCardSalary(SalaryResponseDto salary) {
+    CardDataModel updateModel = salary.toCardUpdateDataModel(context);
+    String serviceTypeName = context.read<DataProvider>().activeServiceTypes.firstWhereOrNull((s) => s.id == salary.serviceType)?.displayName ?? salary.serviceType.toString();;
+    var styledRowList = [
+      InfoDialog.buildStyledRow(context, "serviceType", serviceTypeName),
+      InfoDialog.buildStyledRow(context, "lessonType", FieldMetadata.lessonTypeTranslations[salary.lessonType] ?? salary.lessonType),
+    ];
+    var infoContainer = InfoDialog.buildStyleContainer(context, styledRowList);
+
+    return Column(
+      children: [
+        Text("Редагувати ЗП", style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 20,),
+        infoContainer,
+        DynamicUpdateCard(cardDataModel: updateModel, onPressButton: (s) {}, viewButton: false),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          spacing: 10,
           children: [
-            if (contractModel != null) DynamicUpdateCard(cardDataModel: contractModel!, onPressButton: (model) {}),
-            _buildServiceTypeHeader(theme, context, dataProvider),
+            IconButton(onPressed: () async {
+              var res = await _contractApiService.disableSalary(salary.id);
+              if(!mounted) return;
+              if(res){
+                VigVamDialogs.showCustomSnackBar(context, "Запис видалено");
+                Navigator.of(context).pop();
+              }else{
+                VigVamDialogs.showCustomSnackBar(context, "Сталася помилка", isError: true);
+              }
+            }, icon: Icon(Icons.delete_outline, color: Colors.red,) ),
+            ButtonSaveVigVam(onPressed: (){
+              if(mounted) VigVamDialogs.showCustomSnackBar(context, "Цей сервіс у розробці", isError: true);
+            })
           ],
-        ),
-      ),
+        )
+      ],
     );
-  }
-
-  Widget _buildServiceTypeHeader(ThemeData theme, BuildContext context, DataProvider dataProvider) {
-    return Padding(
-            padding: VigVamConstants.defaultPaddingScreen,
-            child: Expanded(
-              child: Row(
-                children: [
-                  Text("Додати послугу", style: theme.textTheme.titleMedium),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () {
-                      // Виклик методу відбувається при натисканні, а не при побудові дерева віджетів
-                      VigVamOptionPicker.showGeneric(
-                        context: context,
-                        title: "Додати послугу",
-                        allItems: dataProvider.activeServiceTypes,
-                        alreadySelectedItems: selectedServiceList,
-                        getTextLabelOfGenericType: (type) => type.displayName,
-                        onItemSelected: (type) {
-                          setState(() {
-                            // setState потрібен для оновлення UI
-                            selectedServiceList.add(type);
-                          });
-                        },
-                      );
-                    },
-                    icon: const Icon(Icons.add),
-                    style: IconButton.styleFrom(
-                      // Використовуємо secondary для акцентної кнопки
-                      backgroundColor: theme.colorScheme.secondary,
-                      foregroundColor: theme.colorScheme.onSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
   }
 }

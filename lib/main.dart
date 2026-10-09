@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/configurations/app_router.dart';
@@ -61,9 +62,22 @@ class _VigVamManagerState extends State<VigVamManager> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return MaterialApp.router(
       routerConfig: _router,
       title: VigVamConstants.appName,
+      supportedLocales: const [
+        Locale('uk', 'UA'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      locale: const Locale('uk', 'UA'),
+
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'Montserrat',
@@ -97,11 +111,9 @@ class _VigVamManagerState extends State<VigVamManager> {
 
           // Для карток та поверхонь (Surface) робимо чистий білий або ледь тонований
           surface: VigVamColors.backgroundColor,
-          onSurface: Colors.black87,
-
-          // Твій фіолетовий фон додатка
-          background: VigVamColors.backgroundColor,
-          onBackground: Colors.black87,
+          onSurface: Colors.black,
+          inverseSurface: Colors.black54,
+          onInverseSurface: Colors.white,
 
           // Кастомний колір для другорядних контейнерів (наприклад, твої блоки прайсів)
           surfaceVariant: Color.fromARGB(255, 108, 108, 108),
@@ -113,7 +125,6 @@ class _VigVamManagerState extends State<VigVamManager> {
 
         // Глобальний бекграунд для всіх екранів
         scaffoldBackgroundColor: VigVamColors.backgroundColor,
-
         // Професійне налаштування текстової теми (забезпечує Montserrat всюди)
         textTheme: TextTheme(
           headlineMedium: const TextStyle(fontWeight: FontWeight.bold, color: VigVamColors.primaryTextColor),
@@ -154,15 +165,15 @@ class _VigVamManagerState extends State<VigVamManager> {
           ),
 
           // 6. ДРІБНИЙ ТЕКСТ (Для підписів)
-          labelSmall: const TextStyle(
+          labelSmall: TextStyle(
             fontSize: 8,
             fontWeight: FontWeight.w500,
-            color: Colors.black54,
+            color: Colors.grey.withOpacity(0.7),
             overflow: TextOverflow.ellipsis,
           ),
 
           // 7. ДРІБНИЙ НАПІВПРОЗОРИЙ СІРИЙ ТЕКСТ
-          displaySmall: TextStyle(fontSize: 10, color: Colors.grey.withOpacity(0.7)),
+          displaySmall: TextStyle(fontSize: 10, color: Colors.black54),
         ).apply(fontFamily: 'Montserrat'),
 
         // В вашому ThemeData
@@ -191,24 +202,20 @@ class _VigVamManagerState extends State<VigVamManager> {
           ),
         ),
 
+        dialogTheme: DialogThemeData(
+          backgroundColor: theme.colorScheme.inverseSurface.withOpacity(0.9),
+          shape: RoundedRectangleBorder(borderRadius: VigVamConstants.myBorderRadius),
+          // Заголовок беремо з Primary або OnSurface
+          titleTextStyle: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onInverseSurface),
+          // Контент робимо трохи блідішим, але в тон вашої теми
+          contentTextStyle: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onInverseSurface),
+          // barrierColor: theme.colorScheme.secondary,
+        ),
+
         // Автоматичний дизайн для всіх Divider в додатку
         dividerTheme: DividerThemeData(color: VigVamColors.primaryThemeColor.withOpacity(0.15), thickness: 1),
       ),
     );
   }
 
-  // @override
-  // Widget build(BuildContext context) {
-  //   return MaterialApp.router(
-  //     routerConfig: _router,
-  //     title: VigVamConstants.appName,
-  //     theme: ThemeData(
-  //       useMaterial3: true,
-  //       fontFamily: 'Montserrat',
-  //       textTheme: const TextTheme().apply(fontFamily: 'Montserrat'),
-  //       colorScheme: ColorScheme.fromSeed(seedColor: VigVamColors.primaryThemeColor),
-  //       scaffoldBackgroundColor: VigVamColors.backgroundColor,
-  //     ),
-  //   );
-  // }
 }

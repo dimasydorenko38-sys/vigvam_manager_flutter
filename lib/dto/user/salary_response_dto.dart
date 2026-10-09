@@ -1,4 +1,6 @@
 import 'package:collection/collection.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
@@ -13,6 +15,7 @@ class SalaryResponseDto {
   String lessonType;
   int value;
   int? premiumValue;
+  int? weekendValue;
   int contractEmployee;
   DateTime? activatedDate;
   int? createdById;
@@ -23,12 +26,12 @@ class SalaryResponseDto {
   Status status;
 
 
-  CardDataModel toCardDataModel(AccessProvider accessProvider ,DataProvider dataProvider) {
+  CardDataModel toCardDataModelWithDropDown(AccessProvider accessProvider ,DataProvider dataProvider) {
 
     final service = dataProvider.activeServiceTypes.firstWhereOrNull((list) => list.id == serviceType);
 
     List<SelectableGenericItem> services = dataProvider.activeServiceTypes.map((s) => SelectableGenericItem.fromServiceTypeResponseDto(s)).toList();
-    List<SelectableGenericItem> lessonTypeList = accessProvider.lessonTypes.map((l) => SelectableGenericItem.fromListString(l)).toList();
+    List<SelectableGenericItem> lessonTypeList = accessProvider.lessonTypes.map((l) => SelectableGenericItem.lessonStatusFromListString(l)).toList();
 
     return CardDataModel(
       id: id,
@@ -38,9 +41,33 @@ class SalaryResponseDto {
         CardField(key: "lessonType", value: lessonType, isDropdown: true, dropdownItems: lessonTypeList),
         CardField(key: "value", value: value),
         CardField(key: "premiumValue", value: premiumValue),
+        CardField(key: "weekendValue", value: weekendValue)
       ],
     );
   }
+
+  CardDataModel toCardUpdateDataModel(BuildContext context) {
+
+    DataProvider dataProvider = context.read<DataProvider>();
+    AccessProvider accessProvider = context.read<AccessProvider>();
+
+    final service = dataProvider.activeServiceTypes.firstWhereOrNull((list) => list.id == serviceType);
+
+    List<SelectableGenericItem> services = dataProvider.activeServiceTypes.map((s) => SelectableGenericItem.fromServiceTypeResponseDto(s)).toList();
+    List<SelectableGenericItem> lessonTypeList = accessProvider.lessonTypes.map((l) => SelectableGenericItem.lessonStatusFromListString(l)).toList();
+
+    return CardDataModel(
+      id: id,
+      fields: [
+        CardField(key: "activatedDate", value: FieldMetadata.formatDate(activatedDate), isDatePicker: true,),
+        CardField(key: "value", value: value),
+        CardField(key: "premiumValue", value: premiumValue),
+        CardField(key: "weekendValue", value: weekendValue)
+      ],
+    );
+  }
+
+
 
   CardDataModel toCardDataModelForInfo(DataProvider dataProvider) {
 
@@ -55,10 +82,11 @@ class SalaryResponseDto {
         CardField(key: "lessonType", value: FieldMetadata.lessonTypeTranslations[lessonType]),
         CardField(key: "value", value: value.toString()),
         CardField(key: "premiumValue", value: premiumValue.toString()),
+        CardField(key: 'weekendValue', value: weekendValue.toString()),
         CardField(key: "contractEmployee", value: contractEmployee.toString()),
-        CardField(key: "activatedDate", value: VigVamRefactor.formatDateToString(activatedDate)),
+        CardField(key: "activatedDate", value: FieldMetadata.formatDate(activatedDate)),
         CardField(key: "createdById", value: createdById.toString()),
-        CardField(key: "createdAt", value: VigVamRefactor.formatDateToString(createdAt)),
+        CardField(key: "createdAt", value: FieldMetadata.formatDate(createdAt)),
       ],
     );
   }
@@ -70,6 +98,7 @@ class SalaryResponseDto {
     required this.lessonType,
     required this.value,
     required this.premiumValue,
+    required this.weekendValue,
     required this.contractEmployee,
     required this.activatedDate,
     required this.createdById,
@@ -155,6 +184,7 @@ class SalaryResponseDto {
       lessonType: lessonType ?? this.lessonType,
       value: value ?? this.value,
       premiumValue: premiumValue ?? this.premiumValue,
+      weekendValue: weekendValue ?? this.weekendValue,
       contractEmployee: contractEmployee ?? this.contractEmployee,
       activatedDate: activatedDate ?? this.activatedDate,
       createdById: createdById ?? this.createdById,
@@ -173,6 +203,7 @@ class SalaryResponseDto {
       'lessonType': this.lessonType,
       'value': this.value,
       'premiumValue': this.premiumValue,
+      'weekendValue': this.weekendValue,
       'contractEmployee': this.contractEmployee,
       'activatedDate': this.activatedDate,
       'createdById': this.createdById,
@@ -192,6 +223,7 @@ class SalaryResponseDto {
       value: map['value'] as int,
       // Змінюємо на nullable, якщо приходить null
       premiumValue: map['premiumValue'] as int?,
+      weekendValue: map['weekendValue'] as int?,
       contractEmployee: map['contractEmployee'] as int,
       // DateTime потрібно перевіряти на null
       activatedDate: map['activatedDate'] != null ? DateTime.tryParse(map['activatedDate']) : null,

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
-import 'package:vigvam_manager/components_of_screens/headlines_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
@@ -20,12 +19,12 @@ class AuthEmployeeScreen extends StatefulWidget {
 }
 
 class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
-  final  _loginController = TextEditingController();
-  final  _passwordController = TextEditingController();
-  final  _nameController = TextEditingController();
-  final  _lastNameController = TextEditingController();
-  final  _phoneController = TextEditingController();
-  final  _birthdayController = TextEditingController();
+  final _loginController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _lastNameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _birthdayController = TextEditingController();
 
   @override
   void dispose() {
@@ -39,7 +38,7 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
   }
 
   Future<void> _handleRegister() async {
-    if (_birthdayController.text.isEmpty ) {
+    if (_birthdayController.text.isEmpty) {
       VigVamDialogs.showErrorDialog(context, "Необхідно вказати дату народження");
       return;
     }
@@ -65,8 +64,6 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     // 🚀 ПІДКЛЮЧАЄМО ТЕМУ
@@ -78,7 +75,7 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
       body: Center(
         child: Stack(
           children: [
-            VigVamBackgroundBubble(top: -300, right: 200, speedFactor: 4,),
+            VigVamBackgroundBubble(top: -300, right: 200, speedFactor: 4),
             VigVamBackgroundBubble(),
             SingleChildScrollView(
               primary: true,
@@ -90,7 +87,10 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const SizedBox(height: 170),
-                        const VigVamHeadlines(text: "Форма реєстрації спеціалістів\nкомпанії ${VigVamConstants.businessName}"),
+                        Text(
+                          "Форма реєстрації спеціалістів\nкомпанії ${VigVamConstants.businessName}",
+                          style: theme.textTheme.labelLarge,
+                        ),
                         const SizedBox(height: 30),
 
                         // Поля введення використовують Primary колір теми для іконок
@@ -128,17 +128,10 @@ class _AuthEmployeeScreenState extends State<AuthEmployeeScreen> {
 
                         SizedBox(
                           width: kIsWeb ? 400 : double.infinity,
-                          child: VigVamInputField.getDatePickerField(
-                            context,
-                            _birthdayController,
-                            "Вкажіть дату народження",
-                          ),
+                          child: VigVamInputField.getDatePickerField(context, _birthdayController, "Вкажіть дату народження"),
                         ),
                         const SizedBox(height: 30),
-                        ButtonAsLoginVigVam(
-                            text: "Зареєструватися",
-                            onPressed: _handleRegister
-                        ),
+                        ButtonAsLoginVigVam(text: "Зареєструватися", onPressed: _handleRegister),
                         const SizedBox(height: 100),
                       ],
                     ),

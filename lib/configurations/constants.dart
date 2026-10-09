@@ -2,13 +2,14 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/all_employee_screen/all_employee_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/children_screens/children_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/clients_screens/clients_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/employee_screens/employee_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/home_employee_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/organizations_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/prices_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/schedule_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/settings_screens/settings_employee_screen.dart';
-
-import '../gemeni schedule.dart';
 import '../service/employee_service/access_provider.dart';
 
 class VigVamConstants {
@@ -34,8 +35,18 @@ class VigVamConstants {
 
     ScreenAndNavBar(
       key: "ScheduleScreen",
-      screen: const VigVamApp(),
+      screen: const ScheduleScreen(),
       navItem: const BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Розклад'),
+    ),
+    ScreenAndNavBar(
+      key: "Children",
+      screen: const ChildrenScreen(),
+      navItem: const BottomNavigationBarItem(icon: Icon(Icons.child_care_outlined), label: "Діти"),
+    ),
+    ScreenAndNavBar(
+      key: "Clients",
+      screen: const ClientsScreen(),
+      navItem: const BottomNavigationBarItem(icon: Icon(Icons.face), label: "Клієнти"),
     ),
     ScreenAndNavBar(
       key: "Organizations",
@@ -64,6 +75,7 @@ class VigVamColors {
   VigVamColors._();
 
   static const Color primaryThemeColor = Color.fromRGBO(2, 132, 118, 1.0);
+
   // static const Color backgroundColor = Color.fromARGB(255, 242, 237, 255);
   static const Color backgroundColor = Colors.white;
   static const Color primaryTextColor = primaryThemeColor;
@@ -71,6 +83,8 @@ class VigVamColors {
 }
 
 class VigVamRefactor {
+  static const String defaultDash = "\u2014"; // Довге тире
+
   static String formatDateForBackend(String date) {
     try {
       List<String> parts = date.split('.');
@@ -83,13 +97,30 @@ class VigVamRefactor {
     return date;
   }
 
-  static String formatDateToString (DateTime? pickedDate){
-    if(pickedDate == null) return "–";
-    String day = pickedDate.day.toString().padLeft(2, '0');
-    String month = pickedDate.month.toString().padLeft(2, '0');
-    String year = pickedDate.year.toString();
-    String hours = pickedDate.hour.toString();
-    String min = pickedDate.minute.toString();
-    return "$day.$month.$year ($hours:$min)";
+  static DateTime parseDate(String? dateStr, {DateTime? fallback}) {
+    if (dateStr == null || dateStr.trim().isEmpty) {
+      return fallback ?? DateTime.now();
+    }
+
+    try {
+      // 1. Якщо дата у форматі з крапками або дефісами типу "11.11.2021" або "11-11-2021"
+      if (dateStr.contains('.') || (dateStr.contains('-') && dateStr.indexOf('-') == 2)) {
+        final separator = dateStr.contains('.') ? '.' : '-';
+        final parts = dateStr.split(separator);
+
+        if (parts.length == 3) {
+          final day = int.parse(parts[0]);
+          final month = int.parse(parts[1]);
+          final year = int.parse(parts[2]);
+          return DateTime(year, month, day);
+        }
+      }
+
+      // 2. Стандартний парсинг для ISO форматів (наприклад, "2026-08-14" або з часом)
+      return DateTime.parse(dateStr);
+    } catch (e) {
+      log("Помилка парсингу дати '$dateStr': $e");
+      return fallback ?? DateTime.now();
+    }
   }
 }

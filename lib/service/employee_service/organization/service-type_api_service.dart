@@ -1,4 +1,6 @@
 
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
 import 'package:vigvam_manager/service/api/api_service.dart';
@@ -15,6 +17,26 @@ class ServiceTypeApiService {
 
   Future<void> createServiceType(Map<String, dynamic> data) async {
     await _dio.post('/api/service-type/add', data: data);
+  }
+
+  Future<bool> enabledServiceType (int id) async {
+    try{
+      await _dio.post("/api/service-type/enable", queryParameters: {"id": id});
+      return true;
+    }catch(e){
+      log("$e");
+      return false;
+    }
+  }
+
+  Future<bool> disableServiceType (int id) async {
+    try{
+      await _dio.post("/api/service-type/disable", queryParameters: {"id": id});
+      return true;
+    }catch(e){
+      log("$e");
+      return false;
+    }
   }
 
   Future<List<ServiceTypeResponseDto>> getAllServiceType () async{

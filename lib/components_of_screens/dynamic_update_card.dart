@@ -1,18 +1,16 @@
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
+import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/dto/selectable_item_dto.dart';
 
 class CardDataModel {
   final int id;
-  final bool? isEnabled;
+  bool? isEnabled;
   final List<CardField> fields;
-
-  CardDataModel({required this.id, required this.fields, this.isEnabled});
+  CardDataModel({required this.id, required this.fields, this.isEnabled,});
 }
 
 class CardField {
@@ -38,9 +36,12 @@ class DynamicUpdateCard extends StatefulWidget {
   final Function(CardDataModel) onPressButton; // Повертаємо оновлену модель
   final String buttonText;
   final IconData buttonIcon;
+  final bool viewButton;
   final bool viewId;
   final bool viewInfo;
   final VoidCallback? onPressInfo;
+  final Widget? customStatusWidget;
+
 
 
   const DynamicUpdateCard({
@@ -49,9 +50,11 @@ class DynamicUpdateCard extends StatefulWidget {
     required this.onPressButton,
     this.buttonText = "Зберегти",
     this.buttonIcon = Icons.cloud_upload,
+    this.viewButton = true,
     this.viewInfo = false,
     this.viewId = false,
     this.onPressInfo,
+    this.customStatusWidget,
   });
 
   @override
@@ -138,7 +141,7 @@ class _DynamicUpdateCardState extends State<DynamicUpdateCard> {
                       },
                     );
                   } else if (field.isDatePicker == true) {
-                    inputWidget = VigVamInputField.getDatePickerField(context, _controllers[field.key]!, metadata.label);
+                    inputWidget = VigVamInputField.getDatePickerField(context, _controllers[field.key]!, metadata.label, initialDate: DateTime.tryParse(field.key));
                   } else {
                     inputWidget = VigVamInputField(
                       controller: _controllers[field.key]!,
@@ -160,39 +163,40 @@ class _DynamicUpdateCardState extends State<DynamicUpdateCard> {
                       Row(
                         children: [
                           const SizedBox(width: 2),
-                          Switch(
-                            value: _currentStatus,
-                            onChanged: (val) => setState(() {
-                              _handleStatusChange(val);
-                            }),
-                          ),
+                          // Switch(
+                          //   value: _currentStatus,
+                          //   onChanged: (val) => setState(() {
+                          //     _handleStatusChange(val);
+                          //   }),
+                          // ),
+                          widget.customStatusWidget ?? SizedBox(),
                         ],
                       ),
                     ],
 
                     const Spacer(), // <--- Ця пружина забере весь вільний простір
+                    if(widget.viewButton)
+                      ButtonSaveVigVam(
+                        text: widget.buttonText,
+                        icon: widget.buttonIcon,
+                        onPressed: () {
+                          FocusScope.of(context).unfocus();
 
-                    ButtonSaveVigVam(
-                      text: widget.buttonText,
-                      icon: widget.buttonIcon,
-                      onPressed: () {
-                        FocusScope.of(context).unfocus();
+                          // Збираємо дані назад у список CardField
+                          final updatedFields = widget.cardDataModel.fields.map((f) {
+                            return CardField(key: f.key, value: _controllers[f.key]!.text, keyboardType: f.keyboardType);
+                          }).toList();
 
-                        // Збираємо дані назад у список CardField
-                        final updatedFields = widget.cardDataModel.fields.map((f) {
-                          return CardField(key: f.key, value: _controllers[f.key]!.text, keyboardType: f.keyboardType);
-                        }).toList();
+                          // Створюємо оновлену модель для повернення
+                          final updatedModel = CardDataModel(
+                            id: widget.cardDataModel.id,
+                            fields: updatedFields,
+                            isEnabled: _currentStatus,
+                          );
 
-                        // Створюємо оновлену модель для повернення
-                        final updatedModel = CardDataModel(
-                          id: widget.cardDataModel.id,
-                          fields: updatedFields,
-                          isEnabled: _currentStatus,
-                        );
-
-                        widget.onPressButton(updatedModel);
-                      },
-                    ),
+                          widget.onPressButton(updatedModel);
+                        },
+                      ),
                   ],
                 ),
               ],

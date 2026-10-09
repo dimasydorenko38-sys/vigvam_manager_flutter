@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
-import 'package:vigvam_manager/components_of_screens/headlines_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/bubble_background.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
@@ -12,9 +11,7 @@ import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
 import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
-import 'package:vigvam_manager/service/employee_service/access_provider.dart';
 import 'package:vigvam_manager/service/employee_service/data_provider.dart';
-import 'package:vigvam_manager/service/employee_service/mock_data.dart';
 import 'package:vigvam_manager/service/employee_service/organization/service-type_api_service.dart';
 
 class ServiceTypeScreen extends StatefulWidget {
@@ -27,26 +24,24 @@ class ServiceTypeScreen extends StatefulWidget {
 class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
   final TextEditingController _serviceTypeController = TextEditingController();
   final TextEditingController _displayNameController = TextEditingController();
+  final ServiceTypeApiService _apiServiceType = ServiceTypeApiService();
   bool _isLoading = false;
 
   List<CardDataModel> serviceTypesCardData = [];
 
   Future<void> _getAllServiceType() async {
-    log("Завантажую Послуги");
     if (_isLoading) return;
     final dataProvider = context.read<DataProvider>();
-
 
     setState(() => _isLoading = true);
 
     try {
-      if(! await dataProvider.loadAllServiceType() && mounted) {
+      if (!await dataProvider.loadAllServiceType() && mounted) {
         VigVamDialogs.showCustomSnackBar(context, "Помилка завантаження послуг", isError: true);
       }
-        serviceTypesCardData = dataProvider.allServiceTypes.map((type) => type.toCardData()).toList();
+      serviceTypesCardData = dataProvider.allServiceTypes.map((type) => type.toCardData()).toList();
       if (mounted) {
-        setState(() {
-        });
+        setState(() {});
       }
     } catch (e) {
       log("Error in _getAllServiceType: $e");
@@ -134,7 +129,11 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
                         child: Column(
                           children: [
                             const SizedBox(height: 15),
-                            Text("Додати нову послугу для ${VigVamConstants.businessName}", style: theme.textTheme.titleLarge, textAlign: TextAlign.center,),
+                            Text(
+                              "Додати нову послугу для ${VigVamConstants.businessName}",
+                              style: theme.textTheme.titleLarge,
+                              textAlign: TextAlign.center,
+                            ),
                             const SizedBox(height: 30),
                             VigVamInputField(
                               controller: _serviceTypeController,
@@ -195,6 +194,15 @@ class _ServiceTypeScreenState extends State<ServiceTypeScreen> {
                 onPressButton: (updateCard) {
                   _updateServiceType(updateCard);
                 },
+                customStatusWidget: VigVamInputField.genericSwitch(
+                  context: context,
+                  initialState: currentCard.isEnabled ?? false,
+                  onActivate: () async => await _apiServiceType.enabledServiceType(currentCard.id),
+                  onDeactivate: () async => await _apiServiceType.disableServiceType(currentCard.id) ,
+                  onComplete: (res) => {
+                    if(res) setState(() {})
+                  },
+                ),
               );
             },
           ),

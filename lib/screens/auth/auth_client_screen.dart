@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/children_dynamic_list.dart';
-import 'package:vigvam_manager/components_of_screens/headlines_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
 import 'package:vigvam_manager/configurations/app_router.dart';
@@ -168,7 +167,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const SizedBox(height: 120),
-                      const VigVamHeadlines(text: "Реєстрація клієнта\nVigVam.space"),
+                      Text("Реєстрація клієнта\nVigVam.space", style: theme.textTheme.titleLarge,),
                       const SizedBox(height: 30),
 
                       // Поля тепер використовують тему через context всередині VigVamInputField
@@ -229,7 +228,7 @@ class _AuthClientScreenState extends State<AuthClientScreen> {
                       const SizedBox(height: 15),
                       const Divider(),
                       const SizedBox(height: 30),
-                      const VigVamHeadlines(text: "Зареєструвати дитину"),
+                      Text("Зареєструвати дитину", style: theme.textTheme.labelLarge,),
                       const SizedBox(height: 15),
                       ChildrenDynamicList(controllers: _childControllers),
                       const SizedBox(height: 30),

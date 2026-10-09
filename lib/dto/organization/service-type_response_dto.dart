@@ -65,11 +65,7 @@ class ServiceTypeResponseDto {
   bool operator ==(Object other) =>
       identical(this, other) ||
           (other is ServiceTypeResponseDto &&
-              runtimeType == other.runtimeType &&
-              id == other.id &&
-              serviceType == other.serviceType &&
-              displayName == other.displayName &&
-              status == other.status
+              id == other.id
           );
 
 

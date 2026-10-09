@@ -13,7 +13,7 @@ class InfoDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        // color: theme.colorScheme.onSurface.withOpacity(0.05),
+        // color: theme.colorScheme..withOpacity(0.05),
         borderRadius: VigVamConstants.myBorderRadius,
         border: Border.all(color: theme.colorScheme.primary.withOpacity(0.2)),
       ),
@@ -53,12 +53,12 @@ class InfoDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Dialog(
-      // backgroundColor: Colors.transparent,
+      backgroundColor: theme.colorScheme.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 30),
       child: ClipRRect(
         borderRadius: BorderRadiusGeometry.circular(28),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
           child: Container(
             // color: theme.colorScheme.surface.withOpacity(0.85),
             width: double.infinity,

@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
-import 'package:vigvam_manager/components_of_screens/info_screen.dart';
+import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
@@ -47,7 +47,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       }
 
       // Оновлюємо стан
-      _currentEmployeeNames = dataProvider.employeeActiveNamesByOrgMap[selectedOrgId] ?? [];
+      _currentEmployeeNames = dataProvider.employeeNamesByOrgMap[selectedOrgId] ?? [];
       _lastLoadedOrgId = selectedOrgId; // ТІЛЬКИ ПІСЛЯ успішного запиту
 
       _isLoading = false;
@@ -81,38 +81,16 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final AccessProvider accessProvider = context.watch<AccessProvider>();
-    final DataProvider dataProvider = context.watch<DataProvider>();
 
     return Material(
       color: Colors.transparent,
       child: Center(
         child: ListView.builder(
-          itemCount: _currentEmployeeNames.length + 1,
+          itemCount: _currentEmployeeNames.length,
           itemBuilder: (context, index) {
-            if (index == 0) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  spacing: 5.0,
-                  children: [
-                    Row(
-                      spacing: 2,
-                      children: [
-                        Checkbox(value: isChecked, onChanged: handleCheckboxChanged),
-                        Text("не активні", style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary)),
-                      ],
-                    ),
-                    VigVamReloadButton(onPressed: (){_loadCurrentEmployeeNames(accessProvider.selectedOrgId, dataProvider, accessProvider);}),
-                  ],
-                ),
-              );
-            }
-            final dataIndex = index - 1;
+            final dataIndex = index;
             CardDataModel cardDataModel = _currentEmployeeNames[dataIndex].toCardModel();
-
             return DynamicViewCard(
               cardDataModel: cardDataModel,
               onPressButton: () {

@@ -5,7 +5,7 @@ import 'auth_interceptor.dart';
 
 class ApiService {
   static final String host = "http://localhost:8080";
-  // static final String host = "http://192.168.31.110:8080";
+  // static final String host = "http://192.168.31.112:8080";
 
 
   ApiService._internal() {
