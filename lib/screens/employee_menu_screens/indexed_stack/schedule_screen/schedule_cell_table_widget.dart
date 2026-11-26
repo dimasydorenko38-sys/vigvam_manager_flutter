@@ -1,12 +1,18 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
+import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/lessons/lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/lessons/planning_lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/conflict_response_dto.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/alarm_icon.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/lessons_widgets/lesson_widget.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/schedule_table_widget.dart';
+import 'package:vigvam_manager/service/employee_service/data_provider.dart';
+import 'package:vigvam_manager/service/employee_service/lessons_services/lessons_service.dart';
 import 'lessons_widgets/lesson_card_widget.dart';
-import 'lessons_widgets/plann_lesson_card_widget.dart';
+import 'lessons_widgets/plann_lesson_shadow_widget.dart';
 import 'schedule_screen.dart';
 
 class ScheduleCellWidget extends StatelessWidget {
@@ -15,8 +21,9 @@ class ScheduleCellWidget extends StatelessWidget {
   final TimeOfDay rowByTime;
   final String lessonType;
   final List<LessonResponseDto> lessons;
-  final List<PlanningLessonResponseDto> planLessons;
+  final List<PlanningLessonResponseDto> shadowPlanLessons;
   final List<ConflictResponseDto> conflicts;
+  final double scale;
 
   const ScheduleCellWidget({
     super.key,
@@ -24,64 +31,115 @@ class ScheduleCellWidget extends StatelessWidget {
     required this.rowByTime,
     required this.lessonType,
     required this.lessons,
-    required this.planLessons,
+    required this.shadowPlanLessons,
     required this.conflicts,
     required VoidCallback reloadScheduleScreen,
+    this.scale = 1.0,
   }) : _reloadScheduleScreen = reloadScheduleScreen;
 
-  @override
-  Widget build(BuildContext context) {
-    if (lessons.isEmpty && planLessons.isEmpty && conflicts.isEmpty) {
-      return GestureDetector(
-        onTap: () => _onCellTap(),
-        onDoubleTapDown: (details) => _onCellDoubleTap(context, details),
-        onLongPressStart: (details) => _selectedMenuCell(details, context),
-        child: const ColoredBox(
-          color: Colors.transparent,
-          child: SizedBox(height: 40, width: double.infinity),
-        ),
-      );
-    }
+  Widget _buildItem({
+    required Widget child,
+    required double width,
+    required double baseHeight,
+  }) {
+    final double targetHeight = (baseHeight * scale).clamp(1.0, double.infinity);
 
-    return GestureDetector(
-      onTap: () => _onCellTap(),
-      onDoubleTapDown: (details) => _onCellDoubleTap(context, details),
-      onLongPressStart: (details) => _selectedMenuCell(details, context),
-      child: Padding(
-        padding: const EdgeInsets.all(3.0),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (int i = 0; i < conflicts.length; i++) ...[
-                if (i > 0) const SizedBox(height: 4),
-                AlarmIconWidget(
-                  onPressed: () {
-                    log(
-                      "Конфлікт - ${conflicts[i].lessonType}, ${conflicts[i].factId} конфліктує з планом ${conflicts[i].planId}",
-                    );
-                  },
-                ),
-              ],
-              for (int i = 0; i < lessons.length; i++) ...[
-                if (i > 0) const SizedBox(height: 4),
-                LessonCardWidget(lesson: lessons[i], allLessons: lessons, reloadScheduleScreen: _reloadScheduleScreen,),
-              ],
-              for (int i = 0; i < planLessons.length; i++) ...[
-                if (i > 0) const SizedBox(height: 4),
-                PlanLessonCardWidget(planLesson: planLessons[i]),
-              ],
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 1),
+      child: SizedBox(
+        width: width,
+        height: targetHeight,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.center,
+          child: SizedBox(
+            width: width / scale,
+            child: child,
           ),
         ),
       ),
     );
   }
 
-  void _onCellTap() {
-    log("Клікнули на дату: ${columnConfig.date}, час: $rowByTime, викладач: ${columnConfig.employeeName}, $lessonType");
+  @override
+  Widget build(BuildContext context) {
+    if (lessons.isEmpty && shadowPlanLessons.isEmpty && conflicts.isEmpty) {
+      return RepaintBoundary(
+        child: GestureDetector(
+          onTap: () => _onCellTap(),
+          onDoubleTapDown: (details) => _onCellDoubleTap(context, details),
+          onLongPressStart: (details) => _selectedMenuCell(details, context),
+          child: const ColoredBox(
+            color: Colors.transparent,
+            child: SizedBox(height: double.infinity, width: double.infinity),
+          ),
+        ),
+      );
+    }
+
+    // final double padH =  scale;
+    // final double padV = scale;
+
+    return RepaintBoundary(
+      child: GestureDetector(
+        onTap: () => _onCellTap(),
+        onDoubleTapDown: (details) => _onCellDoubleTap(context, details),
+        onLongPressStart: (details) => _selectedMenuCell(details, context),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: scale, vertical: scale),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final double availableWidth = constraints.maxWidth;
+
+              return ClipRect(
+                child: SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < conflicts.length; i++) ...[
+                        _buildItem(
+                          width: availableWidth,
+                          baseHeight: ScheduleLayoutConstants.conflictHeight,
+                          child: AlarmIconWidget(
+                            onPressed: () {
+                              log(
+                                "Конфлікт - ${conflicts[i].lessonType}, ${conflicts[i].factId} конфліктує з планом ${conflicts[i].planId}",
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                      for (int i = 0; i < lessons.length; i++) ...[
+                        _buildItem(
+                          width: availableWidth,
+                          baseHeight: ScheduleLayoutConstants.lessonHeight,
+                          child: LessonCardWidget(lesson: lessons[i], reloadScheduleScreen: _reloadScheduleScreen),
+                        ),
+                      ],
+                      if (lessons.isEmpty)
+                        for (int i = 0; i < shadowPlanLessons.length; i++) ...[
+                          _buildItem(
+                            width: availableWidth,
+                            baseHeight: ScheduleLayoutConstants.planHeight,
+                            child: PlanLessonShadowWidget(
+                              planLesson: shadowPlanLessons[i],
+                              columnConfig: columnConfig,
+                              reloadScheduleScreen: _reloadScheduleScreen,
+                            ),
+                          ),
+                        ],
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
+
+  void _onCellTap() {}
 
   void _onCellDoubleTap(BuildContext context, TapDownDetails details) {
     final position = details.globalPosition;
@@ -135,6 +193,9 @@ class ScheduleCellWidget extends StatelessWidget {
   }
 
   void _selectedMenuCell(LongPressStartDetails details, BuildContext context) async {
+    final DataProvider dataProvider = context.read<DataProvider>();
+    final String childNameForPaste = dataProvider.getChildName(dataProvider.copyLesson?.childId ?? 0);
+
     final position = details.globalPosition;
     final OverlayState? overlayState = Overlay.maybeOf(context);
     if (overlayState == null) return;
@@ -158,29 +219,93 @@ class ScheduleCellWidget extends StatelessWidget {
             children: [
               Icon(Icons.add, size: 20, color: contentColor),
               const SizedBox(width: 8),
-              Text('Створити урок', style: TextStyle(color: contentColor)),
+              Text(
+                'Записати тут',
+                style: TextStyle(color: contentColor, fontWeight: FontWeight.normal),
+              ),
             ],
           ),
         ),
-        PopupMenuItem<String>(
-          value: 'paste',
-          child: Row(
-            children: [
-              Icon(Icons.paste, size: 20, color: contentColor),
-              const SizedBox(width: 8),
-              Text('Вставити урок', style: TextStyle(color: contentColor)),
-            ],
+        if (dataProvider.copyLesson != null)
+          PopupMenuItem<String>(
+            value: 'paste',
+            child: SizedBox(
+              width: 220,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.paste, size: 20, color: contentColor),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Вставити $childNameForPaste',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: contentColor, fontWeight: FontWeight.normal),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
       ],
     );
 
     switch (selectedValue) {
       case 'create':
-        log("Створити урок через меню: дата ${columnConfig.date}, час $rowByTime, викладач ID ${columnConfig.employeeId}");
+        if (context.mounted) {
+          showDialog(
+            context: context,
+            builder: (context) => LessonWidget(
+              lesson: null,
+              dateCell: columnConfig.date,
+              timeCell: rowByTime,
+              employeeIdCell: columnConfig.employeeId,
+              lessonTypeCell: lessonType,
+            ),
+          ).then((isSaved) async {
+            if (isSaved == true) {
+              _reloadScheduleScreen();
+            } else {
+              log("Зміни скасовано");
+            }
+          });
+        }
         break;
       case 'paste':
-        log("Меню: Вставити урок на ${columnConfig.date}, $rowByTime, викладач ID: ${columnConfig.employeeId}");
+        LessonResponseDto? copyLesson = dataProvider.copyLesson;
+        if (copyLesson == null) {
+          if (context.mounted) VigVamDialogs.showCustomSnackBar(context, "Скопіюйте потрібне заняття", isError: true);
+          return;
+        } else if (lessonType != copyLesson.lessonType) {
+          if (context.mounted) {
+            VigVamDialogs.showCustomSnackBar(
+              context,
+              "Помилковий тип уроку\nТаблиця - ${FieldMetadata.translateLessonType(lessonType)}\nЗаняття - ${FieldMetadata.translateLessonType(copyLesson.lessonType)}",
+              isError: true,
+            );
+          }
+          return;
+        } else {
+          copyLesson.employeeId = columnConfig.employeeId;
+          copyLesson.lessonEndTime = null;
+          copyLesson.lessonDateTime = DateTime(
+            columnConfig.date!.year,
+            columnConfig.date!.month,
+            columnConfig.date!.day,
+            rowByTime.hour,
+            rowByTime.minute,
+          );
+          dataProvider.copyLesson = null;
+          if (context.mounted) {
+            if (await LessonsService().updateLesson(copyLesson, context)) {
+              if (context.mounted) VigVamDialogs.showCustomSnackBar(context, "Заняття перенесено");
+            } else {
+              if (context.mounted) VigVamDialogs.showCustomSnackBar(context, "Помилка завантаження", isError: true);
+            }
+          }
+
+          _reloadScheduleScreen();
+        }
         break;
     }
   }

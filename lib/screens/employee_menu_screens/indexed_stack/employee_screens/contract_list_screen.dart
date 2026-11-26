@@ -236,7 +236,7 @@ class _ContractsListScreenState extends State<ContractsListScreen> {
   }
 
   Widget _buildSalaryTable(List<SalaryResponseDto> salaries) {
-    final services = context.watch<DataProvider>().activeServiceTypes;
+    final services = context.watch<DataProvider>().getActiveServiceTypes();
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

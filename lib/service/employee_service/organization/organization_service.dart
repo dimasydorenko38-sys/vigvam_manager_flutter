@@ -1,7 +1,6 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/organization/organization_names_response_dto.dart';
 import 'package:vigvam_manager/dto/organization/organization_with_all_details_response_dto.dart';
 import 'package:vigvam_manager/dto/organization/price_organization_response_dto.dart';
@@ -10,7 +9,8 @@ import 'package:vigvam_manager/service/api/api_service.dart';
 class OrganizationService {
   final Dio _dio = ApiService().dio;
 
-  Future<OrganizationWithAllDetailsResponseDto?> getOrganizationWithDetailsById(int id) async {
+  Future<OrganizationWithAllDetailsResponseDto?> getOrganizationWithDetailsById(int? id) async {
+    if(id == null) return null;
     try {
       final response = await _dio.get("/api/organizations/all_details", queryParameters: {'id': id});
       if (response.data != null) {

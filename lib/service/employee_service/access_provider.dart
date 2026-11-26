@@ -6,7 +6,7 @@ import 'package:vigvam_manager/dto/organization/organization_names_response_dto.
 import 'package:vigvam_manager/dto/user/create_access_provider_response_dto.dart';
 import 'package:vigvam_manager/dto/user/role_user_response_dto.dart';
 import 'package:vigvam_manager/dto/user/user_data.dart';
-import 'package:vigvam_manager/service/employee_api_service.dart';
+import 'package:vigvam_manager/service/user_api_service.dart';
 import 'package:vigvam_manager/service/employee_service/lessons_services/lessons_service.dart';
 import 'package:vigvam_manager/service/employee_service/mock_data.dart';
 
@@ -147,15 +147,15 @@ class AccessProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> createUserProvider({bool isDevTest = false}) async {
+  Future<void> createUserProvider(BuildContext context, {bool isDevTest = false}) async {
     isDevProcess = isDevTest;
     if (_isLoading) return;
     if (_organizationNameList.isNotEmpty && !isDevTest) return;
     _isLoading = true;
     try {
-      loadLessonTypes();
-      loadLessonStatuses();
-      loadLessonCategory();
+      loadLessonTypes(context);
+      loadLessonStatuses(context);
+      loadLessonCategory(context);
       if (isDevTest) {
         _userData = _mockData.userData;
         _organizationNameList = _mockData.organizationNameList;
@@ -184,29 +184,29 @@ class AccessProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> loadLessonTypes() async {
+  Future<void> loadLessonTypes(BuildContext context) async {
     if (isDevProcess){
       lessonTypes = _mockData.lessonTypes;
     } else{
       if (lessonTypes.isEmpty) {
-        lessonTypes = await _lessonsService.loadLessonTypes();
+        lessonTypes = await _lessonsService.loadLessonTypes(context);
       }
     }
   }
 
-  void loadLessonStatuses() async {
+  void loadLessonStatuses(BuildContext context) async {
     if(isDevProcess){
       lessonStatuses = _mockData.lessonStatuses;
     }else {
-      lessonStatuses = await _lessonsService.loadLessonStatuses();
+      lessonStatuses = await _lessonsService.loadLessonStatuses(context);
     }
   }
 
-  void loadLessonCategory() async {
+  void loadLessonCategory(BuildContext context) async {
     if(isDevProcess){
       lessonCategory = _mockData.lessonCategory;
     } else {
-      lessonCategory = await _lessonsService.loadLessonCategory();
+      lessonCategory = await _lessonsService.loadLessonCategory(context);
     }
   }
 }

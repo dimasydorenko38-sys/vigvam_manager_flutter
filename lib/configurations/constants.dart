@@ -6,7 +6,9 @@ import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/child
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/clients_screens/clients_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/employee_screens/employee_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/home_employee_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/notebook_plan/notebook_plan.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/organizations_screen.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/plan_schedule_screens/plan_schedule_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/prices_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/schedule_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/settings_screens/settings_employee_screen.dart';
@@ -32,11 +34,20 @@ class VigVamConstants {
       screen: const SettingsEmployeeScreen(),
       navItem: const BottomNavigationBarItem(icon: Icon(Icons.settings), label: 'Налаштування'),
     ),
-
     ScreenAndNavBar(
       key: "ScheduleScreen",
       screen: const ScheduleScreen(),
       navItem: const BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Розклад'),
+    ),
+    ScreenAndNavBar(
+      key: "PlanScheduleScreen",
+      screen: const PlanScheduleScreen(),
+      navItem: const BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), label: 'План'),
+    ),
+    ScreenAndNavBar(
+      key: "NotebookPlan",
+      screen: const NotebookPlan(),
+      navItem: const BottomNavigationBarItem(icon: Icon(Icons.note_alt_outlined), label: 'Записник'),
     ),
     ScreenAndNavBar(
       key: "Children",
@@ -51,7 +62,7 @@ class VigVamConstants {
     ScreenAndNavBar(
       key: "Organizations",
       screen: const OrganizationsScreen(),
-      navItem: const BottomNavigationBarItem(icon: Icon(Icons.roofing_sharp), label: 'Філії'),
+      navItem: const BottomNavigationBarItem(icon: Icon(Icons.roofing_sharp), label: 'Філія'),
     ),
     ScreenAndNavBar(
       key: "Prices",
@@ -97,30 +108,28 @@ class VigVamRefactor {
     return date;
   }
 
-  static DateTime parseDate(String? dateStr, {DateTime? fallback}) {
-    if (dateStr == null || dateStr.trim().isEmpty) {
-      return fallback ?? DateTime.now();
-    }
-
-    try {
-      // 1. Якщо дата у форматі з крапками або дефісами типу "11.11.2021" або "11-11-2021"
-      if (dateStr.contains('.') || (dateStr.contains('-') && dateStr.indexOf('-') == 2)) {
-        final separator = dateStr.contains('.') ? '.' : '-';
-        final parts = dateStr.split(separator);
-
-        if (parts.length == 3) {
-          final day = int.parse(parts[0]);
-          final month = int.parse(parts[1]);
-          final year = int.parse(parts[2]);
-          return DateTime(year, month, day);
-        }
-      }
-
-      // 2. Стандартний парсинг для ISO форматів (наприклад, "2026-08-14" або з часом)
-      return DateTime.parse(dateStr);
-    } catch (e) {
-      log("Помилка парсингу дати '$dateStr': $e");
-      return fallback ?? DateTime.now();
-    }
-  }
+  // static DateTime parseDate(String? dateStr, {DateTime? fallback}) {
+  //   if (dateStr == null || dateStr.trim().isEmpty) {
+  //     return fallback ?? DateTime.now();
+  //   }
+  //
+  //   try {
+  //     // 1. Якщо дата у форматі з крапками або дефісами типу "11.11.2021" або "11-11-2021"
+  //     if (dateStr.contains('.') || (dateStr.contains('-') && dateStr.indexOf('-') == 2)) {
+  //       final separator = dateStr.contains('.') ? '.' : '-';
+  //       final parts = dateStr.split(separator);
+  //
+  //       if (parts.length == 3) {
+  //         final day = int.parse(parts[0]);
+  //         final month = int.parse(parts[1]);
+  //         final year = int.parse(parts[2]);
+  //         return DateTime(year, month, day);
+  //       }
+  //     }
+  //     return DateTime.parse(dateStr);
+  //   } catch (e) {
+  //     log("Помилка парсингу дати '$dateStr': $e");
+  //     return fallback ?? DateTime.now();
+  //   }
+  // }
 }

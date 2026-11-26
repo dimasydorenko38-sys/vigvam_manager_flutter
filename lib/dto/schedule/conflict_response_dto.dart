@@ -1,6 +1,9 @@
 
+import 'package:flutter/material.dart';
+import 'package:vigvam_manager/configurations/field_metadata.dart';
+
 class ConflictResponseDto {
-  DateTime startTime;
+  TimeOfDay startTime;
   int employeeId;
   int planId;
   int factId;
@@ -46,7 +49,7 @@ class ConflictResponseDto {
   }
 
   ConflictResponseDto copyWith({
-    DateTime? startTime,
+    TimeOfDay? startTime,
     int? employeeId,
     int? planId,
     int? factId,
@@ -76,7 +79,7 @@ class ConflictResponseDto {
 
   factory ConflictResponseDto.fromMap(Map<String, dynamic> map) {
     return ConflictResponseDto(
-      startTime: DateTime.parse(map['startTime']),
+      startTime: FieldMetadata.parseTimeOfDay(map['startTime']) as TimeOfDay,
       employeeId: map['employeeId'] as int,
       planId: map['planId'] as int,
       factId: map['factId'] as int,

@@ -2,13 +2,17 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
 import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
+import 'package:vigvam_manager/configurations/enum/day_of_week.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
+import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/lessons/lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/lessons/planning_lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/conflict_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/schedule_response_dto.dart';
 import 'package:vigvam_manager/dto/user/employee_name_response_dto.dart';
+import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/add_all_lessons_by_plan.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/lessons_widgets/lesson_widget.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/schedule_table_widget.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/main_employee_screen.dart';
@@ -50,23 +54,21 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     super.didChangeDependencies();
 
     final accessProvider = context.watch<AccessProvider>();
-    final dataProvider = context.read<DataProvider>();
-
     final screenIndex = accessProvider.currentScreens.indexWhere((s) => s is ScheduleScreen);
     final int selectedIndexScreen = accessProvider.selectedScreenIndex;
 
     if (screenIndex == selectedIndexScreen) {
-      _loadData(accessProvider, dataProvider);
+      _loadData();
     }
   }
 
-  Future<void> _loadData(AccessProvider accessProvider, DataProvider dataProvider) async {
-    log("оновлююю таблицю");
+  Future<void> _loadData() async {
+    AccessProvider accessProvider = context.read<AccessProvider>();
+    DataProvider dataProvider = context.read<DataProvider>();
     await dataProvider.loadActiveChildrenByOrg(accessProvider.selectedOrgId);
     scheduleDto = await ScheduleService.loadScheduleResponseDto(dataProvider, startDate, endDate);
 
     if (scheduleDto != null) {
-
       groupedLessonsMap = ScheduleService.buildGroupedLessons(scheduleDto!);
       groupedPlanningLessons = ScheduleService.buildGroupedPlanningLessons(scheduleDto!);
       groupedConflicts = ScheduleService.buildGroupedConflicts(scheduleDto!);
@@ -79,7 +81,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             orElse: () => EmployeeNameResponseDto(id: empId, name: "id: $empId", lastName: ""),
           );
           columnsInSchedule.add(
-            ScheduleColumnConfig(date: date, employeeId: empId, employeeName: "${employee.lastName} ${employee.name}"),
+            ScheduleColumnConfig(day: null, date: date, employeeId: empId, employeeName: "${employee.lastName} ${employee.name}"),
           );
         }
       });
@@ -103,12 +105,15 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final AccessProvider accessProvider = context.read<AccessProvider>();
-    final DataProvider dataProvider = context.read<DataProvider>();
-
     if (scheduleDto == null) {
       return Scaffold(
-        body: Center(child: Text('Помилка завантаження даних', style: theme.textTheme.titleMedium)),
+        body: Column(
+          spacing: 50,
+          children: [
+            _buildDateHeader(context, theme),
+            Center(child: Text('Помилка завантаження даних', style: theme.textTheme.titleMedium)),
+          ],
+        ),
       );
     }
 
@@ -116,9 +121,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       child: Column(
         spacing: 20,
         children: [
-          Padding(padding: const EdgeInsets.fromLTRB(4, 60, 4, 0), child: _buildDateHeader(context, theme,)),
+          Padding(padding: const EdgeInsets.fromLTRB(0, 60, 0, 0), child: _buildDateHeader(context, theme)),
           ScheduleTableWidget(
             theme: theme,
+            backgroundColor: Colors.transparent,
             scheduleDto: scheduleDto!,
             columnsInSchedule: columnsInSchedule,
             dynamicColumnWidths: dynamicColumnWidths,
@@ -126,12 +132,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             lessons: groupedLessonsMap["INDIVIDUAL"] ?? {},
             planningLessons: groupedPlanningLessons["INDIVIDUAL"] ?? {},
             conflicts: groupedConflicts["INDIVIDUAL"] ?? {},
-            reloadScheduleScreen: ()=> _loadData(accessProvider, dataProvider),
+            reloadScheduleScreen: () => _loadData(),
           ),
           Divider(),
           Text("Групові заняття", style: theme.textTheme.titleMedium),
           ScheduleTableWidget(
             theme: theme,
+            backgroundColor: const Color.fromARGB(81, 240, 213, 255),
             scheduleDto: scheduleDto!,
             columnsInSchedule: columnsInSchedule,
             dynamicColumnWidths: dynamicColumnWidths,
@@ -139,7 +146,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             lessons: ScheduleService.getLessonsExcludingType(groupedLessonsMap, ["INDIVIDUAL"]),
             planningLessons: ScheduleService.getPlanLessonExcludingType(groupedPlanningLessons, ["INDIVIDUAL"]),
             conflicts: ScheduleService.getConflictExcludingType(groupedConflicts, ["INDIVIDUAL"]),
-            reloadScheduleScreen: ()=> _loadData(accessProvider, dataProvider),
+            reloadScheduleScreen: () => _loadData(),
           ),
           const SizedBox(height: 400),
         ],
@@ -153,14 +160,26 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       spacing: 4,
       children: [
         IconButton(
-          onPressed: () {
+          onLongPress: () {
             if (context.mounted) {
               showDialog(
                 context: context,
-                builder: (context) => LessonWidget(lesson: null,),
+                builder: (context) => InfoDialog(widget: AddAllLessonsByPlan(groupedPlanningLessons)),
               ).then((isSaved) async {
                 if (isSaved == true) {
-                  await _loadData(context.read<AccessProvider>(), context.read<DataProvider>());
+                  await _loadData();
+                  log("оновив");
+                } else {
+                  log("Зміни скасовано");
+                }
+              });
+            }
+          },
+          onPressed: () {
+            if (context.mounted) {
+              showDialog(context: context, builder: (context) => LessonWidget(lesson: null)).then((isSaved) async {
+                if (isSaved == true) {
+                  await _loadData();
                 } else {
                   log("Зміни скасовано");
                 }
@@ -182,6 +201,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               schedulePeriodController.text =
                   "${FieldMetadata.formatDate(start, viewTime: false)} - ${FieldMetadata.formatDate(end, viewTime: false)}";
             });
+            _loadData();
           },
           initialStart: DateTime.now(),
           initialEnd: DateTime.now().add(Duration(days: 1)),
@@ -189,20 +209,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         IconButton(
           padding: const EdgeInsets.all(0),
           onPressed: () {
-            _loadData(context.read<AccessProvider>(), context.read<DataProvider>());
+            _loadData();
           },
           icon: const Icon(Icons.refresh),
         ),
       ],
     );
   }
-
 }
 
 class ScheduleColumnConfig {
-  final DateTime date;
+  final DayOfWeek? day;
+  final DateTime? date;
   final int employeeId;
   final String employeeName;
 
-  ScheduleColumnConfig({required this.date, required this.employeeId, required this.employeeName});
+  ScheduleColumnConfig({required this.employeeId, required this.employeeName, this.day, this.date});
 }

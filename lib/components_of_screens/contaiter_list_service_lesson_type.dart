@@ -52,7 +52,7 @@ class VigVamServiceListUI extends StatelessWidget {
               VigVamOptionPicker.showGeneric<ServiceTypeResponseDto>(
                 context: context,
                 title: "Додати послугу",
-                allItems: dataProvider.activeServiceTypes,
+                allItems: dataProvider.getActiveServiceTypes(),
                 alreadySelectedItems: serviceTypesMap.keys.toList(),
                 getTextLabelOfGenericType: (service) => service.displayName,
                 onItemSelected: (service) => {serviceTypesMap[service] = [], runSetState()},

@@ -6,9 +6,10 @@ import 'package:vigvam_manager/service/employee_service/access_provider.dart';
 
 class LessonResponseDto {
   int id; //view
+  int? parentPlanId;
   String lessonStatus; // Dropdown
   String lessonType;//Dropdown
-  String category; // view
+  String lessonCategory; // view
   DateTime lessonDateTime;  //input Date / time role
   DateTime? lessonEndTime; //input Date / time role
   String comments; //input
@@ -24,7 +25,7 @@ class LessonResponseDto {
     required this.id,
     required this.lessonStatus,
     required this.lessonType,
-    required this.category,
+    required this.lessonCategory,
     required this.lessonDateTime,
     required this.lessonEndTime,
     required this.comments,
@@ -32,6 +33,7 @@ class LessonResponseDto {
     required this.organizationId,
     required this.employeeId,
     this.childId,
+    this.parentPlanId,
   });
 
   @override
@@ -42,7 +44,7 @@ class LessonResponseDto {
               id == other.id &&
               lessonStatus == other.lessonStatus &&
               lessonType == other.lessonType &&
-              category == other.category &&
+              lessonCategory == other.lessonCategory &&
               lessonDateTime == other.lessonDateTime &&
               lessonEndTime == other.lessonEndTime &&
               comments == other.comments &&
@@ -56,7 +58,7 @@ class LessonResponseDto {
       id.hashCode ^
       lessonStatus.hashCode ^
       lessonType.hashCode ^
-      category.hashCode ^
+      lessonCategory.hashCode ^
       lessonDateTime.hashCode ^
       lessonEndTime.hashCode ^
       comments.hashCode ^
@@ -71,7 +73,7 @@ class LessonResponseDto {
         ' id: $id,' +
         ' lessonStatus: $lessonStatus,' +
         ' lessonType: $lessonType,' +
-        ' category: $category,' +
+        ' lessonCategory: $lessonCategory,' +
         ' lessonDateTime: $lessonDateTime,' +
         ' lessonEndTime: $lessonEndTime,' +
         ' comments: $comments,' +
@@ -100,7 +102,7 @@ class LessonResponseDto {
       id: id ?? this.id,
       lessonStatus: lessonStatus ?? this.lessonStatus,
       lessonType: lessonType ?? this.lessonType,
-      category: category ?? this.category,
+      lessonCategory: category ?? this.lessonCategory,
       lessonDateTime: lessonDateTime ?? this.lessonDateTime,
       lessonEndTime: lessonEndTime ?? this.lessonEndTime,
       comments: comments ?? this.comments,
@@ -116,23 +118,25 @@ class LessonResponseDto {
       'id': this.id,
       'lessonStatus': this.lessonStatus,
       'lessonType': this.lessonType,
-      'category': this.category,
-      'lessonDateTime': this.lessonDateTime,
-      'lessonEndTime': this.lessonEndTime,
+      'lessonCategory': this.lessonCategory,
+      'lessonDateTime': this.lessonDateTime.toIso8601String(),
+      'lessonEndTime': this.lessonEndTime?.toIso8601String(),
       'comments': this.comments,
       'serviceTypeId': this.serviceTypeId,
       'organizationId': this.organizationId,
       'employeeId': this.employeeId,
       'childId': this.childId,
+      'parentPlanId': this.parentPlanId,
     };
   }
 
   factory LessonResponseDto.fromMap(Map<String, dynamic> map) {
     return LessonResponseDto(
       id: map['id'] as int,
+      parentPlanId: map['parentPlanId'] as int?,
       lessonStatus: map['lessonStatus'] as String,
       lessonType: map['lessonType'] as String,
-      category: map['category'] as String,
+      lessonCategory: map['lessonCategory'] as String,
 
       // ✅ Парсимо рядки у DateTime
       lessonDateTime: DateTime.parse(map['lessonDateTime']),

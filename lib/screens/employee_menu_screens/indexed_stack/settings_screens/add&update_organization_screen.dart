@@ -78,7 +78,7 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    _serviceTypes = context.read<DataProvider>().activeServiceTypes;
+    _serviceTypes = context.read<DataProvider>().getActiveServiceTypes();
 
     if (widget.initialOrgId != null && initialData == null) {
       return Scaffold(
@@ -144,7 +144,7 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
   Future<void> _loadAllData() async {
     AccessProvider accessProvider = context.read<AccessProvider>();
     DataProvider dataProvider = context.read<DataProvider>();
-    await accessProvider.loadLessonTypes();
+    await accessProvider.loadLessonTypes(context);
     lessonTypes = accessProvider.lessonTypes;
 
     await dataProvider.loadActiveServiceType();
@@ -297,22 +297,18 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
           Divider(),
           Row(
             children: [
-              Expanded(
-                child: VigVamInputField.getTimePickerField(
-                  context: context,
-                  controller: controllers["firstHour"]!,
-                  labelText: "Початок",
-                  prefixIcon: Icons.timer_outlined,
-                ),
+              VigVamInputField.getTimePickerField(
+                context: context,
+                controller: controllers["firstHour"]!,
+                labelText: "Початок",
+                prefixIcon: Icons.timer_outlined,
               ),
               const SizedBox(width: 10),
-              Expanded(
-                child: VigVamInputField.getTimePickerField(
-                  context: context,
-                  controller: controllers["lastHour"]!,
-                  labelText: "Кінець",
-                  prefixIcon: Icons.timer_rounded,
-                ),
+              VigVamInputField.getTimePickerField(
+                context: context,
+                controller: controllers["lastHour"]!,
+                labelText: "Кінець",
+                prefixIcon: Icons.timer_rounded,
               ),
             ],
           ),
@@ -630,12 +626,10 @@ class _AddOrUpdateOrganizationScreenState extends State<AddOrUpdateOrganizationS
                   initialDate: DateTime.now().add(const Duration(days: 1))                ),
               ),
               SizedBox(width: 15),
-              Expanded(
-                child: VigVamInputField.getTimePickerField(
-                  context: context,
-                  controller: controllers["time"]!,
-                  labelText: "Час активації",
-                ),
+              VigVamInputField.getTimePickerField(
+                context: context,
+                controller: controllers["time"]!,
+                labelText: "Час активації",
               ),
             ],
           ),

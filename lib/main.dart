@@ -55,7 +55,7 @@ class _VigVamManagerState extends State<VigVamManager> {
 
     _router = AppRouter.createRouter(AppRouter.employeeHomeScreenFullUrl, isDevMode: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await context.read<AccessProvider>().createUserProvider(isDevTest: true);
+      await context.read<AccessProvider>().createUserProvider(isDevTest: true, context);
     });
 
   }

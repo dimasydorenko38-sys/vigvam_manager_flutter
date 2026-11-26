@@ -74,7 +74,7 @@ class EmployeeApiService {
       final List<dynamic> data = response.data;
       return data.map((data) => EmployeeEntity.fromMap(data as Map<String, dynamic>)).toList();
     }catch(e){
-      log("Error in getAllEmployeeNamesByOrgId");
+      log("Error in getEmployeeWithOutContract");
       return [];
     }
   }

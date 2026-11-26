@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
@@ -9,6 +7,7 @@ import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import 'package:vigvam_manager/dto/lessons/lesson_response_dto.dart';
+import 'package:vigvam_manager/dto/lessons/planning_lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/selectable_item_dto.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/children_screens/child_dialog_helper.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/clients_screens/client_dialog_helper.dart';
@@ -18,30 +17,18 @@ import 'package:vigvam_manager/service/employee_service/lessons_services/lessons
 
 class LessonWidget extends StatefulWidget {
   final LessonResponseDto? lesson;
+  final DateTime? dateCell;
+  final TimeOfDay? timeCell;
+  final int? employeeIdCell;
+  final String? lessonTypeCell;
 
-  const LessonWidget({super.key, required this.lesson});
+  const LessonWidget({super.key, this.lesson, this.dateCell, this.timeCell, this.employeeIdCell, this.lessonTypeCell});
 
   @override
   State<LessonWidget> createState() => _LessonWidgetState();
 }
 
 class _LessonWidgetState extends State<LessonWidget> {
-  // LessonResponseDto get lesson =>
-  //     widget.lesson ??
-  //     LessonResponseDto(
-  //       id: 0,
-  //       lessonStatus: "WAIT",
-  //       lessonType: "",
-  //       category: "",
-  //       lessonDateTime: DateTime.now(),
-  //       lessonEndTime: null,
-  //       comments: "",
-  //       serviceTypeId: 0,
-  //       organizationId: context.read<AccessProvider>().selectedOrgId ?? 0,
-  //       employeeId: 0,
-  //       childId: null,
-  //     );
-
   late LessonResponseDto lesson;
   late TextEditingController _commentsController = TextEditingController();
   late TextEditingController _dateStartController = TextEditingController();
@@ -70,16 +57,17 @@ class _LessonWidgetState extends State<LessonWidget> {
     final AccessProvider accessProvider = context.read<AccessProvider>();
     final DataProvider dataProvider = context.read<DataProvider>();
 
-
     final bool isNew = widget.lesson == null;
+    final bool isCellData = widget.dateCell != null;
 
     if (isNew) {
       // Створюємо порожню заготовку з null для ID, щоб випадаючі списки були порожніми
       lesson = LessonResponseDto(
         id: 0,
-        lessonStatus: "WAIT", // Дефолтний статус можна залишити або теж зробити пустим
+        lessonStatus: "WAIT",
+        // Дефолтний статус можна залишити або теж зробити пустим
         lessonType: "",
-        category: "",
+        lessonCategory: "WINDOW",
         lessonDateTime: DateTime.now(),
         lessonEndTime: null,
         comments: "",
@@ -89,10 +77,8 @@ class _LessonWidgetState extends State<LessonWidget> {
         childId: null,
       );
     } else {
-      lesson = widget.lesson!;
-
+      lesson = widget.lesson!.copyWith();
     }
-    _commentsController = TextEditingController(text: lesson.comments);
     _dateStartController = TextEditingController(
       text: isNew ? "" : FieldMetadata.formatDate(lesson.lessonDateTime, viewTime: false, viewDayOfWeek: false),
     );
@@ -101,47 +87,63 @@ class _LessonWidgetState extends State<LessonWidget> {
     );
 
     _dateEndController = TextEditingController(
-      text: (lesson.lessonEndTime != null) ? FieldMetadata.formatDate(lesson.lessonEndTime, viewTime: false, viewDayOfWeek: false) : "",
+      text: (lesson.lessonEndTime != null)
+          ? FieldMetadata.formatDate(lesson.lessonEndTime, viewTime: false, viewDayOfWeek: false)
+          : "",
     );
     _timeEndController = TextEditingController(
       text: lesson.lessonEndTime != null ? FieldMetadata.formatTimeOfDay(TimeOfDay.fromDateTime(lesson.lessonEndTime!)) : '',
     );
+    if (isCellData) {
+      lesson.lessonType = widget.lessonTypeCell ?? "";
+      lesson.employeeId = widget.employeeIdCell ?? 0;
 
+      DateTime initialDate = widget.dateCell ?? DateTime.now();
+      DateTime combinedDateTime = DateTime(
+        initialDate.year,
+        initialDate.month,
+        initialDate.day,
+        widget.dateCell?.hour ?? DateTime.now().hour,
+        widget.dateCell?.minute ?? DateTime.now().minute,
+      );
+      lesson.lessonDateTime = combinedDateTime;
+      _dateStartController = TextEditingController(
+        text: FieldMetadata.formatDate(lesson.lessonDateTime, viewTime: false, viewDayOfWeek: false),
+      );
+      _timeStartController = TextEditingController(text: FieldMetadata.formatTimeOfDay(widget.timeCell));
+    }
 
+    _commentsController = TextEditingController(text: lesson.comments);
+    _loadAsyncData(accessProvider, dataProvider);
+  }
 
-
-    //
-    // _commentsController = TextEditingController(text: lesson.comments);
-    // _dateStartController = TextEditingController(
-    //   text: FieldMetadata.formatDate(lesson.lessonDateTime, viewTime: false, viewDayOfWeek: false),
-    // );
-    // _timeStartController = TextEditingController(
-    //   text: FieldMetadata.formatTimeOfDay(TimeOfDay.fromDateTime(lesson.lessonDateTime)),
-    // );
-    // _dateEndController = TextEditingController(
-    //   text: FieldMetadata.formatDate(lesson.lessonEndTime, viewTime: false, viewDayOfWeek: false),
-    // );
-    // _timeEndController = TextEditingController(
-    //   text: lesson.lessonEndTime != null ? FieldMetadata.formatTimeOfDay(TimeOfDay.fromDateTime(lesson.lessonEndTime!)) : '',
-    // );
-    lessonStatuses = accessProvider.lessonStatuses.map((s) => SelectableGenericItem.lessonStatusFromListString(s)).toList();
-    lessonTypes = accessProvider.lessonTypes.map((t) => SelectableGenericItem.lessonTypeFromListString(t)).toList();
-    organizations = accessProvider.organizationNameList.map((o) => SelectableGenericItem.fromOrganizationResponseDto(o)).toList();
-    dataProvider.loadAllServiceType();
-    serviceTypes = dataProvider.allServiceTypes
-        .map((service) => SelectableGenericItem.fromServiceTypeResponseDto(service))
-        .toList();
-    dataProvider.loadEmployeeNamesByOrg(accessProvider.selectedOrgId);
-    employeeNames = dataProvider.employeeNamesByOrgMap[accessProvider.selectedOrgId]!
-        .map((e) => SelectableGenericItem.fromEmployeeNameDto(e))
-        .toList();
-    dataProvider.loadActiveChildrenByOrg(accessProvider.selectedOrgId);
-    childrenNames = dataProvider.getActiveChildren.map((ch) => SelectableGenericItem.fromChildEntity(ch)).toList();
+  Future<void> _loadAsyncData(AccessProvider accessProvider, DataProvider dataProvider) async {
+    await dataProvider.loadAllServiceType();
+    await dataProvider.loadEmployeeNamesByOrg(accessProvider.selectedOrgId);
+    await dataProvider.loadActiveChildrenByOrg(accessProvider.selectedOrgId);
+    setState(() {
+      lessonTypes = accessProvider.lessonTypes.map((t) => SelectableGenericItem.lessonTypeFromListString(t)).toList();
+      lessonStatuses = accessProvider.lessonStatuses.map((s) => SelectableGenericItem.lessonStatusFromListString(s)).toList();
+      organizations = accessProvider.organizationNameList
+          .map((o) => SelectableGenericItem.fromOrganizationResponseDto(o))
+          .toList();
+      serviceTypes = dataProvider.allServiceTypes
+          .map((service) => SelectableGenericItem.fromServiceTypeResponseDto(service))
+          .toList();
+      employeeNames = dataProvider.getEmployeeNamesByOrg(accessProvider.selectedOrgId)
+          .map((e) => SelectableGenericItem.fromEmployeeNameDto(e))
+          .toList();
+      childrenNames = dataProvider.getActiveChildren.map((ch) => SelectableGenericItem.fromChildEntity(ch)).toList();
+    });
   }
 
   @override
   void dispose() {
     _commentsController.dispose();
+    _dateStartController.dispose();
+    _timeStartController.dispose();
+    _dateEndController.dispose();
+    _timeEndController.dispose();
     super.dispose();
   }
 
@@ -158,7 +160,7 @@ class _LessonWidgetState extends State<LessonWidget> {
           _buildStatusRow(context),
           _buildLessonTypeRow(context),
           const Divider(),
-          _build3Row(context),
+          _buildChildRow(context),
           _buildStartTimeRow(context),
           _buildSwitchRow(),
           if (_acceptEndDate) _buildEndTimeRow(context),
@@ -181,8 +183,12 @@ class _LessonWidgetState extends State<LessonWidget> {
       children: [
         IconButton(
           icon: Icon(FieldMetadata.lookup("clientId").icon),
-          onPressed: () {
-            ClientDialogHelper.showClientDetails(context, lesson.childId);
+          onPressed: () async {
+            final DataProvider dataProvider = context.read<DataProvider>();
+            final int ordId = dataProvider.accessProvider.selectedOrgId!;
+            await dataProvider.loadActiveChildrenByOrg(ordId);
+            if (mounted)
+              ClientDialogHelper.showClientDetails(context, dataProvider.activeChildrenMap[ordId]?[lesson.childId]?.clientId);
           },
         ),
         IconButton(
@@ -221,47 +227,29 @@ class _LessonWidgetState extends State<LessonWidget> {
   }
 
   void saveLesson(BuildContext context) async {
-    lesson.lessonDateTime = _combineDateAndTime(_dateStartController.text, _timeStartController.text);
+    lesson.lessonDateTime = FieldMetadata.combineDateAndTime(_dateStartController.text, _timeStartController.text);
     lesson.comments = _commentsController.text;
     if (_acceptEndDate) {
-      lesson.lessonEndTime = _combineDateAndTime(_dateEndController.text, _timeEndController.text);
+      lesson.lessonEndTime = FieldMetadata.combineDateAndTime(_dateEndController.text, _timeEndController.text);
     } else {
       lesson.lessonEndTime = null;
     }
 
     try {
-      await LessonsService.updateLesson(lesson);
-      if (mounted) {
-        Navigator.pop(context, true);
-      }
-    } catch (e) {
-      if (mounted) {
-        VigVamDialogs.showCustomSnackBar(context, "Помилка зберігання", isError: true);
-      }
-    }
-  }
-
-  DateTime _combineDateAndTime(String dateStr, String timeStr) {
-    try {
-      final dateParts = dateStr.split('.');
-      if (dateParts.length != 3) return DateTime.now();
-      final day = int.parse(dateParts[0]);
-      final month = int.parse(dateParts[1]);
-      final year = int.parse(dateParts[2]);
-
-      int hour = 0;
-      int minute = 0;
-      if (timeStr.contains(':')) {
-        final timeParts = timeStr.split(':');
-        if (timeParts.length == 2) {
-          hour = int.tryParse(timeParts[0]) ?? 0;
-          minute = int.tryParse(timeParts[1]) ?? 0;
+      if (await LessonsService().updateLesson(lesson, context)) {
+        if (mounted) {
+          if(context.mounted)VigVamDialogs.showCustomSnackBar(context, "Урок створено (${FieldMetadata.translateLessonType(lesson.lessonType)})");
         }
+        if (mounted) {
+          if(context.mounted)Navigator.pop(context, true);
+        }
+      }else {
+        if(context.mounted)VigVamDialogs.showCustomSnackBar(context, "Помилка", isError: true);
       }
-
-      return DateTime(year, month, day, hour, minute);
     } catch (e) {
-      return DateTime.now();
+      if (mounted) {
+        if(context.mounted)VigVamDialogs.showCustomSnackBar(context, "Помилка зберігання", isError: true);
+      }
     }
   }
 
@@ -270,9 +258,7 @@ class _LessonWidgetState extends State<LessonWidget> {
       spacing: 4,
       children: [
         Expanded(child: VigVamInputField.getDatePickerField(context, _dateEndController, "Дата")),
-        Expanded(
-          child: VigVamInputField.getTimePickerField(context: context, controller: _timeEndController, labelText: "Завершення"),
-        ),
+        VigVamInputField.getTimePickerField(context: context, controller: _timeEndController, labelText: "Завершення"),
       ],
     );
   }
@@ -282,14 +268,12 @@ class _LessonWidgetState extends State<LessonWidget> {
       spacing: 4,
       children: [
         Expanded(child: VigVamInputField.getDatePickerField(context, _dateStartController, "Дата")),
-        Expanded(
-          child: VigVamInputField.getTimePickerField(context: context, controller: _timeStartController, labelText: "Початок"),
-        ),
+        VigVamInputField.getTimePickerField(context: context, controller: _timeStartController, labelText: "Початок"),
       ],
     );
   }
 
-  Row _build3Row(BuildContext context) {
+  Row _buildChildRow(BuildContext context) {
     return Row(
       spacing: 4,
       children: [
@@ -301,7 +285,7 @@ class _LessonWidgetState extends State<LessonWidget> {
             startValue: lesson.employeeId,
             items: employeeNames,
             onChanged: (newType) => setState(() {
-              lesson.employeeId = newType!;
+              lesson.employeeId = newType ?? 0;
             }),
           ),
         ),
@@ -313,7 +297,7 @@ class _LessonWidgetState extends State<LessonWidget> {
             startValue: lesson.childId,
             items: childrenNames,
             onChanged: (newType) => setState(() {
-              lesson.childId = newType!;
+              lesson.childId = newType ?? 0;
             }),
           ),
         ),
@@ -328,10 +312,10 @@ class _LessonWidgetState extends State<LessonWidget> {
         Expanded(
           child: VigVamInputField.getDropdownGeneric(
             context: context,
-            placeholder: serviceMetadata.label,
-            icon: Icon(serviceMetadata.icon),
-            startValue: lesson.serviceTypeId,
-            items: serviceTypes,
+            placeholder: lessonTypeMetadata.label,
+            icon: Icon(lessonTypeMetadata.icon),
+            startValue: lesson.lessonType,
+            items: lessonTypes,
             onChanged: (newType) => setState(() {
               lesson.lessonType = newType ?? "";
             }),
@@ -340,12 +324,12 @@ class _LessonWidgetState extends State<LessonWidget> {
         Expanded(
           child: VigVamInputField.getDropdownGeneric(
             context: context,
-            placeholder: lessonTypeMetadata.label,
-            icon: Icon(lessonTypeMetadata.icon),
-            startValue: lesson.lessonType,
-            items: lessonTypes,
-            onChanged: (newType) => setState(() {
-              lesson.lessonType = newType!;
+            placeholder: serviceMetadata.label,
+            icon: Icon(serviceMetadata.icon),
+            startValue: lesson.serviceTypeId,
+            items: serviceTypes,
+            onChanged: (newValue) => setState(() {
+              lesson.serviceTypeId = newValue ?? 0;
             }),
           ),
         ),
@@ -391,7 +375,7 @@ class _LessonWidgetState extends State<LessonWidget> {
       children: [
         Text("ID:  ${lesson.id}", style: theme.textTheme.titleSmall),
         Chip(
-          label: Text(FieldMetadata.translateCategory(lesson.category), style: theme.textTheme.titleSmall),
+          label: Text(FieldMetadata.translateCategory(lesson.lessonCategory), style: theme.textTheme.titleSmall),
           backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
           side: BorderSide(
             color: theme.colorScheme.primary.withOpacity(0.3), // або Colors.transparent, якщо взагалі без бордера

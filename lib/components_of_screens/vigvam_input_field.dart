@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
 import '../configurations/constants.dart';
 import '../dto/selectable_item_dto.dart';
+import 'vigvam_design/vigvam_searchable_dropdown.dart';
 
 class VigVamInputField extends StatefulWidget {
   final TextEditingController controller;
@@ -113,83 +114,77 @@ class VigVamInputField extends StatefulWidget {
     Duration? initialTimer,
     IconData prefixIcon = Icons.access_time,
   }) {
-    // 🚀 ТЕМА: Отримуємо тему через context
     final theme = Theme.of(context);
 
-    return TextField(
-      controller: controller,
-      readOnly: true,
-      style: const TextStyle(fontFamily: 'Montserrat'),
-      // Твій основний шрифт
-      decoration: getVigVamInputDecoration(context: context, labelText: labelText, prefixIcon: Icon(prefixIcon)),
-      onTap: () {
-        Duration initialDuration = const Duration();
+    return Expanded(
+      child: TextField(
+        controller: controller,
+        readOnly: true,
+        decoration: getVigVamInputDecoration(context: context, labelText: labelText, prefixIcon: Icon(prefixIcon)),
+        onTap: () {
+          Duration initialDuration = const Duration();
 
-        // Якщо в контролері вже є текст типу "14:30", розпарсимо його для пікера
-        if (controller.text.contains(':')) {
-          final parts = controller.text.split(':');
-          if (parts.length == 2) {
-            final hours = int.tryParse(parts[0]) ?? 0;
-            final minutes = int.tryParse(parts[1]) ?? 0;
-            initialDuration = Duration(hours: hours, minutes: minutes);
+          // Якщо в контролері вже є текст типу "14:30", розпарсимо його для пікера
+          if (controller.text.contains(':')) {
+            final parts = controller.text.split(':');
+            if (parts.length == 2) {
+              final hours = int.tryParse(parts[0]) ?? 0;
+              final minutes = int.tryParse(parts[1]) ?? 0;
+              initialDuration = Duration(hours: hours, minutes: minutes);
+            }
+          } else if (initialTimer != null) {
+            initialDuration = initialTimer!;
           }
-        } else if (initialTimer != null) {
-          initialDuration = initialTimer!;
-        }
 
-        Duration tempDuration = initialDuration;
+          Duration tempDuration = initialDuration;
 
-        showCupertinoModalPopup(
-          context: context,
-          builder: (context) => Container(
-            height: 300,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface.withOpacity(0.87),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(VigVamConstants.myBorderRadiusDouble)),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        labelText,
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 16,
-                          fontWeight: FontWeight.normal,
-                          decoration: TextDecoration.none,
+          showCupertinoModalPopup(
+            context: context,
+            builder: (context) => Container(
+              height: 300,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface.withOpacity(0.87),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(VigVamConstants.myBorderRadiusDouble)),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          labelText,
+                          style: theme.textTheme.bodyMedium
                         ),
-                      ),
-                      CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        child: const Text('Готово'),
-                        onPressed: () {
-                          final String hours = tempDuration.inHours.toString().padLeft(2, '0');
-                          final String minutes = (tempDuration.inMinutes % 60).toString().padLeft(2, '0');
-                          controller.text = "$hours:$minutes";
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    ],
+                        CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          child: const Text('Готово'),
+                          onPressed: () {
+                            final String hours = tempDuration.inHours.toString().padLeft(2, '0');
+                            final String minutes = (tempDuration.inMinutes % 60).toString().padLeft(2, '0');
+                            controller.text = "$hours:$minutes";
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: CupertinoTimerPicker(
-                    mode: CupertinoTimerPickerMode.hm,
-                    initialTimerDuration: initialDuration, // Використовуємо обчислений проміжок
-                    onTimerDurationChanged: (Duration newDuration) {
-                      tempDuration = newDuration;
-                    },
+                  Expanded(
+                    child: CupertinoTimerPicker(
+                      mode: CupertinoTimerPickerMode.hm,
+                      initialTimerDuration: initialDuration, // Використовуємо обчислений проміжок
+                      onTimerDurationChanged: (Duration newDuration) {
+                        tempDuration = newDuration;
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -219,7 +214,8 @@ class VigVamInputField extends StatefulWidget {
         focusedBorder: OutlineInputBorder(borderRadius: VigVamConstants.myBorderRadius),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       ),
-      style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+      style: theme.textTheme.bodyLarge
+          // ?.copyWith(fontWeight: FontWeight.w500),
     );
   }
 
@@ -229,7 +225,14 @@ class VigVamInputField extends StatefulWidget {
     required Widget? prefixIcon,
     Widget? suffixIcon,
   }) {
-    return InputDecoration(labelText: labelText, prefixIcon: prefixIcon, suffixIcon: suffixIcon);
+    return InputDecoration(
+      labelText: labelText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    );
   }
 
   static Widget getPhoneInput(BuildContext context, TextEditingController controller) {
@@ -291,7 +294,7 @@ class VigVamInputField extends StatefulWidget {
           children: [
             Icon(Icons.calendar_month_rounded, size: 16, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 8),
-            Text(controller.text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            Text(controller.text, ),
           ],
         ),
       ),
@@ -325,12 +328,12 @@ class VigVamInputField extends StatefulWidget {
   }
 
   static Widget getDatePickerField(
-      BuildContext context,
-      TextEditingController controller,
-      String labelText, {
-        DateTime? initialDate,
-        TextInputType? keyboardType,
-      }) {
+    BuildContext context,
+    TextEditingController controller,
+    String labelText, {
+    DateTime? initialDate,
+    TextInputType? keyboardType,
+  }) {
     final theme = Theme.of(context);
 
     return SizedBox(
@@ -339,7 +342,6 @@ class VigVamInputField extends StatefulWidget {
         controller: controller,
         readOnly: true,
         keyboardType: keyboardType ?? TextInputType.none,
-        style: const TextStyle(fontFamily: 'Montserrat'),
         decoration: getVigVamInputDecoration(
           context: context,
           labelText: labelText,
@@ -372,24 +374,19 @@ class VigVamInputField extends StatefulWidget {
                   topLeft: Radius.circular(VigVamConstants.myBorderRadiusDouble),
                   topRight: Radius.circular(VigVamConstants.myBorderRadiusDouble),
                 ),
-                color: theme.colorScheme.surface,
+                color: theme.colorScheme.surface.withOpacity(0.87),
               ),
               height: 300,
               child: Column(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 5),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           labelText,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.normal,
-                            fontSize: 16,
-                            color: Colors.grey,
-                            decoration: TextDecoration.none,
-                          ),
+                            style: theme.textTheme.bodyMedium
                         ),
                         CupertinoButton(
                           padding: EdgeInsets.zero,
@@ -434,97 +431,20 @@ class VigVamInputField extends StatefulWidget {
     required ValueChanged<T?> onChanged,
     double fontSize = 14,
   }) {
-    final theme = Theme.of(context);
-
-    final itemsPlusNull = List<SelectableGenericItem<T>>.from(items);
-    itemsPlusNull.add(SelectableGenericItem(id: null, title: "–"));
-
-    // Виключно перевірка на наявність вхідного елемента
-    bool valueExists = startValue == null || itemsPlusNull.any((item) => item.id == startValue);
-    if (!valueExists) {
-      itemsPlusNull.add(
-        SelectableGenericItem(
-          id: startValue,
-          title: "id: $startValue | не знайдено",
-        ),
-      );
-    }
-    if(startValue == 0 || startValue == ''){
-      startValue = null;
-    }
-
-    return DropdownButtonFormField<T>(
-      value: startValue,
-      isExpanded: true,
-      decoration: getVigVamInputDecoration(
-        context: context,
-        labelText: placeholder,
-        prefixIcon: icon,
-      ).copyWith(
-        prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 20),
-        contentPadding: const EdgeInsets.only(left: 4, right: 1, top: 8, bottom: 8),
-      ),
-      style: theme.textTheme.bodyMedium,
-      selectedItemBuilder: (BuildContext context) {
-        return itemsPlusNull.map<Widget>((item) {
-          return Row(
-            children: [
-              if (item.color != null) ...[
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(color: item.color, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 1),
-              ],
-              Expanded(
-                child: Text(
-                  item.title,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: TextStyle(fontSize: fontSize),
-                ),
-              ),
-            ],
-          );
-        }).toList();
-      },
-
-      // Вигляд елементів у випадаючому списку
-      items: itemsPlusNull.map((item) {
-        return DropdownMenuItem<T>(
-          value: item.id,
-          child: Row(
-            children: [
-              if (item.color != null) ...[
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(color: item.color, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: Text(
-                  item.title,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                  style: TextStyle(fontSize: fontSize), // звичайний колір тексту
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-
+    return VigVamSearchableDropdown<T>(
+      placeholder: placeholder,
+      icon: icon,
+      startValue: startValue,
+      items: items,
       onChanged: onChanged,
-      borderRadius: VigVamConstants.myBorderRadius,
-      elevation: 8,
-      icon: const Icon(Icons.arrow_drop_down_circle_outlined),
-      dropdownColor: theme.colorScheme.surface,
+      fontSize: fontSize,
     );
   }
 }
+
+
+
+
 
 class _VigVamInputFieldState extends State<VigVamInputField> {
   late bool _obscureText;
@@ -567,3 +487,9 @@ class _VigVamInputFieldState extends State<VigVamInputField> {
     );
   }
 }
+
+
+
+
+
+

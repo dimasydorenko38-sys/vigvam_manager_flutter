@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:vigvam_manager/configurations/enum/day_of_week.dart';
+import 'package:vigvam_manager/configurations/field_metadata.dart';
 
 class PlanningLessonResponseDto {
   int id;
-  TimeOfDay lessonTime;
-  TimeOfDay lessonEndTime;
+  TimeOfDay? lessonTime;
+  TimeOfDay? lessonEndTime;
   DayOfWeek lessonDayOfWeek;
   String lessonStatus;
-  DateTime updatedLessonStatus;
+  DateTime? updatedLessonStatus;
   int serviceTypeId;
   String lessonType;
   String category;
   int organizationId;
   int employeeId;
-  int childId;
+  int? childId;
   String comments;
 
   //<editor-fold desc="Data Methods">
@@ -32,6 +33,8 @@ class PlanningLessonResponseDto {
     required this.childId,
     required this.comments,
   });
+
+
 
   @override
   bool operator ==(Object other) =>
@@ -122,11 +125,21 @@ class PlanningLessonResponseDto {
   Map<String, dynamic> toMap() {
     return {
       'id': this.id,
-      'lessonTime': this.lessonTime,
-      'lessonEndTime': this.lessonEndTime,
-      'lessonDayOfWeek': this.lessonDayOfWeek,
+
+      // Переводимо TimeOfDay у рядок "HH:mm:ss"
+      'lessonTime': this.lessonTime != null
+          ? '${this.lessonTime!.hour.toString().padLeft(2, '0')}:${this.lessonTime!.minute.toString().padLeft(2, '0')}:00'
+          : null,
+
+      'lessonEndTime': this.lessonEndTime != null
+          ? '${this.lessonEndTime!.hour.toString().padLeft(2, '0')}:${this.lessonEndTime!.minute.toString().padLeft(2, '0')}:00'
+          : null,
+
+      // Переводимо Enum DayOfWeek у його назву (наприклад, "MONDAY") через .name
+      'lessonDayOfWeek': this.lessonDayOfWeek?.name,
+
       'lessonStatus': this.lessonStatus,
-      'updatedLessonStatus': this.updatedLessonStatus,
+      'updatedLessonStatus': this.updatedLessonStatus?.toIso8601String(),
       'serviceTypeId': this.serviceTypeId,
       'lessonType': this.lessonType,
       'category': this.category,
@@ -140,17 +153,16 @@ class PlanningLessonResponseDto {
   factory PlanningLessonResponseDto.fromMap(Map<String, dynamic> map) {
     return PlanningLessonResponseDto(
       id: map['id'] as int,
-      lessonTime: map['lessonTime'] as TimeOfDay,
-      lessonEndTime: map['lessonEndTime'] as TimeOfDay,
-      lessonDayOfWeek: map['lessonDayOfWeek'] as DayOfWeek,
+      lessonTime: FieldMetadata.parseTimeOfDay(map['lessonTime']),
+      lessonEndTime:  FieldMetadata.parseTimeOfDay(map['lessonEndTime']),
+      lessonDayOfWeek: map['lessonDayOfWeek'] != null ? DayOfWeek.fromString(map['lessonDayOfWeek'].toString()) : DayOfWeek.SATURDAY,
       lessonStatus: map['lessonStatus'] as String,
-      updatedLessonStatus: map['updatedLessonStatus'] as DateTime,
-      serviceTypeId: map['serviceTypeId'] as int,
+      updatedLessonStatus: map['updatedLessonStatus'] != null ? DateTime.tryParse(map['updatedLessonStatus'].toString()) : null,      serviceTypeId: map['serviceTypeId'] as int,
       lessonType: map['lessonType'] as String,
       category: map['category'] as String,
       organizationId: map['organizationId'] as int,
       employeeId: map['employeeId'] as int,
-      childId: map['childId'] as int,
+      childId: map['childId'] as int?,
       comments: map['comments'] as String,
     );
   }

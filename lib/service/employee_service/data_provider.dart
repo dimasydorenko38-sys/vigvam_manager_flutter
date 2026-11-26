@@ -3,9 +3,10 @@ import 'dart:developer';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
+import 'package:vigvam_manager/dto/lessons/lesson_response_dto.dart';
+import 'package:vigvam_manager/dto/lessons/planning_lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/organization/price_organization_response_dto.dart';
 import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
-import 'package:vigvam_manager/dto/user/children/%D1%81hild_name_response_dto.dart';
 import 'package:vigvam_manager/dto/user/children/child_entity_dto.dart';
 import 'package:vigvam_manager/dto/user/clients/client_entity_dto.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
@@ -33,13 +34,12 @@ class DataProvider extends ChangeNotifier {
   final ClientApiService _clientApiService = ClientApiService();
   final AuthService _authService = AuthService();
 
-  bool _isLoading = false;
+  bool isLoading = false;
 
-  bool get isLoading => _isLoading;
   List<PriceOrganizationResponseDto> priceList = [];
   List<ServiceTypeResponseDto> _allServiceTypes = [];
-  List<ServiceTypeResponseDto> _activeServiceTypes = [];
-  Map<int, List<EmployeeNameResponseDto>> employeeNamesByOrgMap = {};
+  Map<int, ServiceTypeResponseDto> activeServiceTypes = {};
+  Map<int, Map<int, EmployeeNameResponseDto>> employeeNamesByOrgMap = {};
   Map<int, List<EmployeeEntity>> allEmployeeEntityByOrgMap = {};
   Set<EmployeeEntity> allEmployeeEntity = {};
   String masterNameData = "Не вдалось завантажити";
@@ -47,10 +47,13 @@ class DataProvider extends ChangeNotifier {
   Map<int, List<ClientEntity>> activeClientsMap = {};
   List<ClientEntity> allClients = [];
   Map<int, Map<int, ChildEntity>> activeChildrenMap = {};
+  LessonResponseDto? copyLesson;
+  PlanningLessonResponseDto? copyPlanLesson;
 
   List<ChildEntity> get getActiveChildren => activeChildrenMap[accessProvider.selectedOrgId]?.values.toList() ?? [];
 
-  String getChildName(int childId) {
+  String getChildName(int? childId) {
+    if (childId == 0) return '';
     final child = activeChildrenMap[accessProvider.selectedOrgId]?[childId];
     if (child == null) return "ID: ${childId.toString()}";
     final initialName = child.name.isNotEmpty ? '${child.name[0]}.' : '';
@@ -58,9 +61,29 @@ class DataProvider extends ChangeNotifier {
     return '$initialName$initialSecondName ${child.lastName}'; // Наприклад: "К. Мохарєва"
   }
 
-  List<ServiceTypeResponseDto> get activeServiceTypes => _activeServiceTypes;
+  List<EmployeeNameResponseDto> getEmployeeNamesByOrg(int? orgId) {
+    if (orgId == null) return [];
+    Map<int, EmployeeNameResponseDto> map = employeeNamesByOrgMap[orgId] ?? {};
+    return map.values.toList();
+  }
+
+  String getEmployeeNameById(int id) {
+    final employeesList = employeeNamesByOrgMap[accessProvider.selectedOrgId];
+    if (employeesList == null) {
+      return "ID: ${id.toString()}";
+    }
+    EmployeeNameResponseDto? emp = employeesList[id];
+    return emp == null ? "ID: ${id.toString()}" : "${emp.lastName} ${emp.name}";
+  }
+
+  List<ServiceTypeResponseDto> getActiveServiceTypes() => activeServiceTypes.values.toList();
 
   List<ServiceTypeResponseDto> get allServiceTypes => _allServiceTypes;
+
+  ServiceTypeResponseDto? getServiceType(int id) {
+    loadAllServiceType();
+    return _allServiceTypes.firstWhereOrNull((s) => s.id == id);
+  }
 
   void clear() {
     priceList.clear();
@@ -75,62 +98,69 @@ class DataProvider extends ChangeNotifier {
     allClients.clear();
 
     log("Clear DataProvider");
-    _isLoading = false;
+    isLoading = false;
+  }
+
+  void forceStopLoading() {
+    if (isLoading) {
+      isLoading = false;
+      log("⚠️ Лоадер примусово зупинено користувачем");
+      notifyListeners();
+    }
   }
 
   Future<bool> loadAllServiceType() async {
     if (_allServiceTypes.isNotEmpty) return true;
-    if (_isLoading) return true;
+    if (isLoading) return true;
     if (accessProvider.isDevProcess) {
       _allServiceTypes = List.from(_mockData.allServiceTypes);
       log("!!! load MOCK service");
       return true;
     }
 
-    if (_allServiceTypes.isEmpty && !_isLoading) {
-      _isLoading = true;
+    if (_allServiceTypes.isEmpty && !isLoading) {
+      isLoading = true;
       try {
         _allServiceTypes = await _serviceTypeApiService.getAllServiceType();
-        _activeServiceTypes = _allServiceTypes.where((s) => s.status == Status.ENABLED).toList();
-        _isLoading = false;
+        activeServiceTypes
+          ..clear()
+          ..addEntries(_allServiceTypes.where((s) => s.status == Status.ENABLED).map((s) => MapEntry(s.id, s)));
+        isLoading = false;
+        notifyListeners();
         return true;
       } catch (e) {
         log("$e");
-        _isLoading = false;
+        isLoading = false;
         return false;
       }
     }
-    _isLoading = false;
+    isLoading = false;
     return false;
   }
 
   Future<bool> loadActiveServiceType() async {
-    if (_activeServiceTypes.isNotEmpty) return true;
+    if (activeServiceTypes.isNotEmpty) return true;
 
     if (accessProvider.isDevProcess) {
-      _activeServiceTypes = List.from(_mockData.allServiceTypes);
-      return true;
+      activeServiceTypes
+        ..clear()
+        ..addEntries(MockData().allServiceTypes.where((s) => s.status == Status.ENABLED).map((s) => MapEntry(s.id, s)));      return true;
     }
-    if (_isLoading) return true;
-    _isLoading = true;
+    if (isLoading) return true;
+    isLoading = true;
     try {
       log("!!! Try load active ServiceType");
-      _activeServiceTypes = await _serviceTypeApiService.getActiveServiceType();
-      _isLoading = false;
+      List<ServiceTypeResponseDto> list = await _serviceTypeApiService.getActiveServiceType();
+      activeServiceTypes
+        ..clear()
+        ..addEntries(list.where((s) => s.status == Status.ENABLED).map((s) => MapEntry(s.id, s)));
+      isLoading = false;
+      notifyListeners();
       return true;
     } catch (e) {
-      _isLoading = false;
+      isLoading = false;
       log("Помилка завантаження послуг: $e");
       return false; // Повертаємо false ТІЛЬКИ якщо дійсно сталась помилка
-    }
-  }
-
-  Future<List<EmployeeNameResponseDto>> getActiveEmployeeNamesByOrg(int? orgId) async {
-    if (orgId == null) return [];
-    if (await loadEmployeeNamesByOrg(orgId)) {
-      return employeeNamesByOrgMap[orgId] ?? [];
-    } else {
-      return [];
     }
   }
 
@@ -140,24 +170,26 @@ class DataProvider extends ChangeNotifier {
       return false;
     }
     final existingList = employeeNamesByOrgMap[orgId];
-    if (existingList != null && existingList.isNotEmpty && !_isLoading) {
-      log("Список імен організації вже існує, завантаження не потрібне");
+    if (existingList != null && existingList.isNotEmpty && !isLoading) {
+      log("Список імен спеціалістів вже існує, завантаження не потрібне");
       return true;
     }
     if (accessProvider.isDevProcess) {
-      employeeNamesByOrgMap[orgId] = MockData().employeeNamesList;
+      employeeNamesByOrgMap[orgId] = {for (final emp in MockData().employeeNamesList) emp.id: emp};
       return true;
     }
     try {
-      _isLoading = true;
+      isLoading = true;
       final List<EmployeeNameResponseDto> result = await _employeeApiService.getActiveEmployeeNamesByOrgId(orgId);
-      employeeNamesByOrgMap[orgId] = result;
-      _isLoading = false;
-      log("Дані для організації $orgId успішно записані в мапу.");
+      employeeNamesByOrgMap[orgId] = {for (final emp in result) emp.id: emp};
+      log("імена спеціалістів $orgId успішно записані в мапу.");
+      notifyListeners();
       return true;
     } catch (e) {
       log("Помилка при оновленні мапи: $e");
       return false;
+    } finally {
+      isLoading = false;
     }
   }
 
@@ -170,21 +202,23 @@ class DataProvider extends ChangeNotifier {
       return false;
     }
     final existingList = allEmployeeEntityByOrgMap[orgId];
-    if (existingList != null && existingList.isNotEmpty && !_isLoading) {
+    if (existingList != null && existingList.isNotEmpty && !isLoading) {
       log("Список імен організації вже існує, завантаження не потрібне");
       return true;
     }
     try {
-      _isLoading = true;
+      isLoading = true;
       List<EmployeeEntity> result = [];
       if (orgId == 0) {
         result = await _employeeApiService.getEmployeeWithOutContract();
         allEmployeeEntityByOrgMap[0] = result;
+        notifyListeners();
       } else {
         result = await _employeeApiService.getAllEmployeeByOrgId(orgId);
         allEmployeeEntityByOrgMap[orgId] = result;
+        notifyListeners();
       }
-      _isLoading = false;
+      isLoading = false;
       log("Дані для організації $orgId успішно записані в мапу.");
       return true;
     } catch (e) {
@@ -194,15 +228,16 @@ class DataProvider extends ChangeNotifier {
   }
 
   Future<void> loadMasterName(int? masterEmployee) async {
-    if (masterEmployee != null && !_isLoading) {
-      _isLoading = true;
+    if (masterEmployee != null && !isLoading) {
+      isLoading = true;
 
       try {
         final masterDto = await _employeeApiService.getEmployeeName(masterEmployee);
-        _isLoading = false;
+        isLoading = false;
         if (masterDto != null) {
           masterNameData = "${masterDto.lastName} ${masterDto.name} (ID: ${masterDto.id})";
         }
+        notifyListeners();
       } catch (e) {
         log("$e");
       }
@@ -220,6 +255,7 @@ class DataProvider extends ChangeNotifier {
     } else {
       try {
         priceList = await organizationService.getActualPrices(organizationIdList);
+        notifyListeners();
         return true;
       } catch (e) {
         log("$e");
@@ -241,20 +277,21 @@ class DataProvider extends ChangeNotifier {
     if (allEmployeeEntity.isEmpty) {
       try {
         allEmployeeEntity = await _employeeApiService.getAllEmployeeEntity();
+        notifyListeners();
         return true;
       } catch (e) {
         log("$e");
         return false;
       }
     } else {
-      _isLoading = false;
+      isLoading = false;
       log("Список персоналу вже завантажений, запит не потрібен");
       return true;
     }
   }
 
   Future<bool> loadActiveChildrenByOrg(int? orgId) async {
-    if (orgId == null || _isLoading) return false;
+    if (orgId == null || isLoading) return false;
 
     if (accessProvider.isDevProcess) {
       activeChildrenMap.putIfAbsent(orgId, () => {});
@@ -267,7 +304,7 @@ class DataProvider extends ChangeNotifier {
       log("Завантаження дітей для організації ID: $orgId не потребується (дані вже є в кеші)");
       return true;
     }
-    _isLoading = true;
+    isLoading = true;
     try {
       List<ChildEntity> children = await _childApiService.getActiveChildrenByOrg(orgId);
       if (children.isNotEmpty) {
@@ -276,11 +313,12 @@ class DataProvider extends ChangeNotifier {
       } else {
         activeChildrenMap[orgId] = {};
       }
-      _isLoading = false;
+      isLoading = false;
+      notifyListeners();
       return true;
     } catch (e) {
       log("$e");
-      _isLoading = false;
+      isLoading = false;
       return false;
     }
   }
@@ -291,20 +329,21 @@ class DataProvider extends ChangeNotifier {
       clientsSource.addAll(MockData().clientsSource);
       return true;
     }
-    _isLoading = true;
+    isLoading = true;
     try {
       clientsSource = await _authService.getAllSourceClient();
-      _isLoading = false;
+      isLoading = false;
+      notifyListeners();
       return true;
     } catch (e) {
       log("e");
-      _isLoading = false;
+      isLoading = false;
       return false;
     }
   }
 
   Future<bool> loadActiveClientByOrg(int? selectedOrgId) async {
-    if (selectedOrgId == null || _isLoading) return false;
+    if (selectedOrgId == null || isLoading) return false;
 
     if (accessProvider.isDevProcess) {
       activeClientsMap.putIfAbsent(selectedOrgId, () => []);
@@ -319,15 +358,16 @@ class DataProvider extends ChangeNotifier {
       log("Завантаження списку клієнтів не потребується (дані вже є)");
       return true;
     }
-    _isLoading = true;
+    isLoading = true;
     try {
       List<ClientEntity> fetchedClients = await _clientApiService.getActiveByOrg(selectedOrgId);
       activeClientsMap[selectedOrgId] = fetchedClients;
-      _isLoading = false;
+      isLoading = false;
+      notifyListeners();
       return true;
     } catch (e) {
       log("Помилка завантаження клієнтів по організації ІD: $selectedOrgId  -> $e");
-      _isLoading = false;
+      isLoading = false;
       return false;
     }
   }
@@ -337,15 +377,16 @@ class DataProvider extends ChangeNotifier {
       allClients = MockData().clientsEntities;
       return true;
     }
-    _isLoading = true;
+    isLoading = true;
     try {
       allClients = await _clientApiService.getAllClients();
+      notifyListeners();
       return true;
     } catch (e) {
       log("Помилка в loadAllClients: $e");
       return false;
     } finally {
-      _isLoading = false;
+      isLoading = false;
     }
   }
 }

@@ -46,11 +46,8 @@ class ChildApiService {
 
   Future<bool> update(ChildEntity childEntity) async {
     try {
-      final response = await _dio.post("/api/child/update", data: childEntity.toMap());
-      if (response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300) {
-        return true;
-      }
-      return false;
+      await _dio.post("/api/child/update", data: childEntity.toMap());
+      return true;
     } catch (e) {
       log("Помилка оновлення профілю дитини $e");
       return false;

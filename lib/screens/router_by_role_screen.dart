@@ -47,7 +47,7 @@ class _RouterByRoleScreenState extends State<RouterByRoleScreen> {
       if (!scope.contains("CLIENT")) {
         final accessProvider = context.read<AccessProvider>();
         accessProvider.clear();
-        await accessProvider.createUserProvider();
+        await accessProvider.createUserProvider(context);
 
         if (!mounted) return;
         context.go(AppRouter.employeeHomeScreenFullUrl);

@@ -1,25 +1,14 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:provider/provider.dart';
-import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
-import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
-import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
-import 'package:vigvam_manager/components_of_screens/vigvam_input_field.dart';
-import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
-import 'package:vigvam_manager/dto/user/children/%D1%81hild_name_response_dto.dart';
 import 'package:vigvam_manager/dto/user/children/child_entity_dto.dart';
-import 'package:vigvam_manager/dto/user/clients/client_entity_dto.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/children_screens/child_dialog_helper.dart';
-import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/clients_screens/clients_screen.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/main_employee_screen.dart';
 import 'package:vigvam_manager/service/employee_service/access_provider.dart';
-import 'package:vigvam_manager/service/employee_service/client_services/child_api_service.dart';
 import 'package:vigvam_manager/service/employee_service/data_provider.dart';
-import 'package:vigvam_manager/service/employee_service/mock_data.dart';
 
 class ChildrenScreen extends StatefulWidget {
   const ChildrenScreen({super.key});
@@ -118,7 +107,7 @@ class _ChildrenScreenState extends State<ChildrenScreen> {
           DataColumn(
             label: const Text('Дата народження'),
             onSort: (columnIndex, ascending) {
-              _sort((child) => child.birthdayDate.millisecondsSinceEpoch, columnIndex, ascending);
+              _sort((child) => child.birthdayDate?.millisecondsSinceEpoch ?? 0, columnIndex, ascending);
             },
           ),
 

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:vigvam_manager/configurations/enum/day_of_week.dart';
 import 'package:vigvam_manager/configurations/enum/role_user_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
@@ -66,4 +67,7 @@ class SelectableGenericItem<T> {
   factory SelectableGenericItem.fromServiceTypeResponseDto(ServiceTypeResponseDto dto) {
     return SelectableGenericItem<T>(id: dto.id as T, title: dto.displayName);
   }
-}
+
+  factory SelectableGenericItem.fromDayOfWeek(DayOfWeek day) {
+    return SelectableGenericItem<T>(id: day as T, title: day.fullName);
+  }}

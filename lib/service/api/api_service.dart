@@ -5,7 +5,9 @@ import 'auth_interceptor.dart';
 
 class ApiService {
   static final String host = "http://localhost:8080";
-  // static final String host = "http://192.168.31.112:8080";
+
+  //// - треба кожен раз перевіряти в параметрах WiFi ноута адресу
+  // static final String host = "http://192.168.31.110:8080";
 
 
   ApiService._internal() {
@@ -27,7 +29,7 @@ class ApiService {
   Dio get dio => _dio;
 
   void _initializeDio() {
-    _dio.interceptors.add(AuthInterceptor());
+    _dio.interceptors.add(AuthInterceptor(_dio));
 
     _dio.interceptors.add(
       InterceptorsWrapper(

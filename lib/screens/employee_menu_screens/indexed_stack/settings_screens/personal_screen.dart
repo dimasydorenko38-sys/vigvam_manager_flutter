@@ -90,9 +90,9 @@ class _PersonalScreenState extends State<PersonalScreen> {
     );
   }
 
-  void _loadData(BuildContext context) {
+  void _loadData(BuildContext context) async {
     DataProvider dataProvider = context.read<DataProvider>();
-    dataProvider.loadAllEmployeeEntity();
+    await dataProvider.loadAllEmployeeEntity();
     employeeList = dataProvider.allEmployeeEntity;
     employeeModels = employeeList.map((e) => e.toCardDataModelForTable(context)).toList();
     setState(() {});

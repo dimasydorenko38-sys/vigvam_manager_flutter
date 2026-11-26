@@ -26,7 +26,7 @@ class EmployeeEntity {
     final AccessProvider accessProvider = context.read<AccessProvider>();
     dataProvider.loadEmployeeNamesByOrg(accessProvider.selectedOrgId);
     final List<EmployeeNameResponseDto> employeeList =
-        dataProvider.employeeNamesByOrgMap[accessProvider.selectedOrgId] ?? [];
+        dataProvider.getEmployeeNamesByOrg(accessProvider.selectedOrgId);
 
     String getEmployeeFullName(int id) {
       try {

@@ -15,6 +15,7 @@ class MyNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     // 🚀 ПІДКЛЮЧАЄМО ТЕМУ
     final theme = Theme.of(context);
+    final bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
 
     if (navItems.length < 2) {
       return SafeArea(
@@ -36,7 +37,8 @@ class MyNavBar extends StatelessWidget {
     }
 
     return AnimatedSlide(
-      offset: isVisible ? Offset.zero : const Offset(0, 1.5),
+      offset: (isVisible && !isKeyboardOpen) ? Offset.zero : const Offset(0, 1.5),
+      // offset: isVisible ? Offset.zero : const Offset(0, 1.5),
       duration: const Duration(milliseconds: 900),
       curve: Curves.fastOutSlowIn,
       child: SafeArea(
@@ -58,40 +60,37 @@ class MyNavBar extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),
-              child: SizedBox(
-                // height: 50,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Container(
-                    height: 53,
-                    alignment: Alignment.center,
-                    constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 30),
-                    width: navItems.length * 80.0,
-                    child: Theme(
-                      data: theme.copyWith(
-                        canvasColor: Colors.transparent,
-                        splashColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      child: BottomNavigationBar(
-                        currentIndex: currentIndex,
-                        onTap: onTap,
-                        type: BottomNavigationBarType.fixed,
-                        selectedItemColor: theme.colorScheme.primary,
-                        unselectedItemColor: theme.colorScheme.onSurface.withOpacity(0.6),
-                        selectedFontSize: 9,
-                        unselectedFontSize: 9,
-                        selectedLabelStyle: const TextStyle(height: 0.8, fontSize: 9),
-                        unselectedLabelStyle: const TextStyle(height: 0.8, fontSize: 9),
-                        showSelectedLabels: true,
-                        showUnselectedLabels: true,
-                        elevation: 0,
-                        backgroundColor: Colors.transparent,
-                        iconSize: 16,
-                        items: navItems,
-                      ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Container(
+                  height: 46,
+                  alignment: Alignment.center,
+                  constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 30),
+                  width: navItems.length * 80.0,
+                  child: Theme(
+                    data: theme.copyWith(
+                      canvasColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: BottomNavigationBar(
+                      currentIndex: currentIndex,
+                      onTap: onTap,
+                      type: BottomNavigationBarType.fixed,
+                      selectedItemColor: theme.colorScheme.primary,
+                      unselectedItemColor: theme.colorScheme.onSurface.withOpacity(0.6),
+                      selectedFontSize: 9,
+                      unselectedFontSize: 9,
+                      selectedLabelStyle: const TextStyle(height: 0.6, fontSize: 9),
+                      unselectedLabelStyle: const TextStyle(height: 0.6, fontSize: 9),
+                      showSelectedLabels: true,
+                      showUnselectedLabels: true,
+                      elevation: 0,
+                      backgroundColor: Colors.transparent,
+                      iconSize: 16,
+                      items: navItems,
                     ),
                   ),
                 ),

@@ -1,8 +1,6 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
-import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/dto/selectable_item_dto.dart';
@@ -28,9 +26,9 @@ class SalaryResponseDto {
 
   CardDataModel toCardDataModelWithDropDown(AccessProvider accessProvider ,DataProvider dataProvider) {
 
-    final service = dataProvider.activeServiceTypes.firstWhereOrNull((list) => list.id == serviceType);
+    final service = dataProvider.activeServiceTypes[serviceType];
 
-    List<SelectableGenericItem> services = dataProvider.activeServiceTypes.map((s) => SelectableGenericItem.fromServiceTypeResponseDto(s)).toList();
+    List<SelectableGenericItem> services = dataProvider.getActiveServiceTypes().map((s) => SelectableGenericItem.fromServiceTypeResponseDto(s)).toList();
     List<SelectableGenericItem> lessonTypeList = accessProvider.lessonTypes.map((l) => SelectableGenericItem.lessonStatusFromListString(l)).toList();
 
     return CardDataModel(
@@ -50,10 +48,7 @@ class SalaryResponseDto {
 
     DataProvider dataProvider = context.read<DataProvider>();
     AccessProvider accessProvider = context.read<AccessProvider>();
-
-    final service = dataProvider.activeServiceTypes.firstWhereOrNull((list) => list.id == serviceType);
-
-    List<SelectableGenericItem> services = dataProvider.activeServiceTypes.map((s) => SelectableGenericItem.fromServiceTypeResponseDto(s)).toList();
+    List<SelectableGenericItem> services = dataProvider.getActiveServiceTypes().map((s) => SelectableGenericItem.fromServiceTypeResponseDto(s)).toList();
     List<SelectableGenericItem> lessonTypeList = accessProvider.lessonTypes.map((l) => SelectableGenericItem.lessonStatusFromListString(l)).toList();
 
     return CardDataModel(
@@ -71,7 +66,7 @@ class SalaryResponseDto {
 
   CardDataModel toCardDataModelForInfo(DataProvider dataProvider) {
 
-    final service = dataProvider.activeServiceTypes.firstWhereOrNull((list) => list.id == serviceType);
+    final service = dataProvider.activeServiceTypes[serviceType];
 
 
     return CardDataModel(

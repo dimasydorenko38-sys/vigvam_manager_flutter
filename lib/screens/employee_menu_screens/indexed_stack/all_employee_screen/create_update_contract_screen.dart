@@ -15,7 +15,6 @@ import 'package:vigvam_manager/dto/request/employee/update_contract_without_sala
 import 'package:vigvam_manager/dto/request/employee/update_salary_request_dto.dart';
 import 'package:vigvam_manager/dto/selectable_item_dto.dart';
 import 'package:vigvam_manager/dto/user/contract_employee_response_dto.dart';
-import 'package:vigvam_manager/screens/components_screens/role_menu.dart';
 import 'package:vigvam_manager/service/employee_service/employee/contract_api_service.dart';
 
 import '../../../../components_of_screens/contaiter_list_service_lesson_type.dart';
@@ -64,7 +63,7 @@ class _CreateContractDialogState extends State<CreateContractDialog> {
     if (widget.contract != null) {
       contractModel = widget.contract!.toCardModel(context);
       context.read<DataProvider>().loadAllServiceType();
-      context.read<AccessProvider>().loadLessonTypes();
+      context.read<AccessProvider>().loadLessonTypes(context);
       if(widget.contract!.id == 0){
         modelCreate = widget.contract!.toCardModelToCreate(context);
       }
@@ -217,7 +216,6 @@ class _CreateContractDialogState extends State<CreateContractDialog> {
     String lesson,
     Map<String, ServiceLessonTypeControllers> controllers,
   ) {
-    final key = "${service.id}_$lesson";
     final groupControllers = getControllers(service.id, lesson);
 
     return Center(
@@ -228,7 +226,6 @@ class _CreateContractDialogState extends State<CreateContractDialog> {
             spacing: 4,
             children: [
               Expanded(
-                // Тепер тут можна сміливо використовувати Expanded
                 child: VigVamInputField(
                   controller: groupControllers.value,
                   labelText: "Ставка",
@@ -237,7 +234,6 @@ class _CreateContractDialogState extends State<CreateContractDialog> {
                 ),
               ),
               Expanded(
-                // Тепер тут можна сміливо використовувати Expanded
                 child: VigVamInputField(
                   controller: groupControllers.premium,
                   labelText: "Премія",

@@ -8,6 +8,7 @@ import 'package:vigvam_manager/dto/lessons/lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/lessons/planning_lesson_response_dto.dart';
 import 'package:vigvam_manager/dto/organization/setting_lessons_time_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/conflict_response_dto.dart';
+import 'package:vigvam_manager/dto/schedule/plan_schedule_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/schedule_response_dto.dart';
 import 'package:vigvam_manager/screens/employee_menu_screens/indexed_stack/schedule_screen/schedule_screen.dart';
 import 'package:vigvam_manager/service/api/api_service.dart';
@@ -17,10 +18,12 @@ import 'package:vigvam_manager/service/employee_service/mock_data.dart';
 class ScheduleService {
   static final Dio _dio = ApiService().dio;
 
-  static Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>>> buildGroupedLessons(ScheduleResponseDto scheduleDto,) {
+  static Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>>> buildGroupedLessons(
+    ScheduleResponseDto scheduleDto,
+  ) {
     Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>>> groupedMap = {};
 
-    const TimeOfDay overflowTime = TimeOfDay(hour: 99, minute: 0);
+    const TimeOfDay overflowTime = TimeOfDay(hour: 00, minute: 0);
     final settingsList = scheduleDto.organization.settingLessonsTimesList;
     final defaultSetting = settingsList.isNotEmpty ? settingsList.values.first : null;
 
@@ -41,7 +44,7 @@ class ScheduleService {
           groupedMap[lessonType]![date]!.putIfAbsent(empId, () => {});
 
           // Створюємо колонку-конфіг для твого методу findLessons
-          final columnConfig = ScheduleColumnConfig(date: date, employeeId: empId, employeeName: '');
+          final columnConfig = ScheduleColumnConfig(day: null, date: date, employeeId: empId, employeeName: '');
 
           // Фільтруємо уроки цього викладача І конкретного типу одразу на старті
           final employeeLessonsOfType = daySchedule.lessons
@@ -73,11 +76,11 @@ class ScheduleService {
   }
 
   static List<LessonResponseDto> _findLessons(
-      List<LessonResponseDto> lessons,
-      ScheduleColumnConfig columnConfig,
-      TimeOfDay rowByTime,
-      SettingLessonsTimeResponseDto? settingOrg,
-      ) {
+    List<LessonResponseDto> lessons,
+    ScheduleColumnConfig columnConfig,
+    TimeOfDay rowByTime,
+    SettingLessonsTimeResponseDto? settingOrg,
+  ) {
     if (settingOrg == null) return [];
     int slotStartMinutes = rowByTime.hour * 60 + rowByTime.minute;
     int slotEndMinutes = slotStartMinutes + settingOrg.lessonDurationMinutes;
@@ -90,9 +93,11 @@ class ScheduleService {
     }).toList();
   }
 
-  static Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>>> buildGroupedPlanningLessons(ScheduleResponseDto scheduleDto,) {
+  static Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>>> buildGroupedPlanningLessons(
+    ScheduleResponseDto scheduleDto,
+  ) {
     Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>>> groupedMap = {};
-    const TimeOfDay overflowTime = TimeOfDay(hour: 99, minute: 0);
+    const TimeOfDay overflowTime = TimeOfDay(hour: 00, minute: 0);
     final settingsList = scheduleDto.organization.settingLessonsTimesList;
     final defaultSetting = settingsList.isNotEmpty ? settingsList.values.first : null;
 
@@ -111,9 +116,9 @@ class ScheduleService {
           groupedMap[lessonType]![date]!.putIfAbsent(empId, () => {});
 
           // Фільтруємо плани цього працівника та цього типу уроку
-          final employeePlansOfType = daySchedule.planningLessons.where((p) =>
-          p.employeeId == empId && p.lessonType == lessonType
-          ).toList();
+          final employeePlansOfType = daySchedule.planningLessons
+              .where((p) => p.employeeId == empId && p.lessonType == lessonType)
+              .toList();
 
           List<PlanningLessonResponseDto> matchedPlansForEmployee = [];
 
@@ -125,9 +130,7 @@ class ScheduleService {
           }
 
           // Все, що не потрапило у стандартні робочі слоти, летить в оверфлоу
-          final overflowPlans = employeePlansOfType.where((p) =>
-          !matchedPlansForEmployee.contains(p)
-          ).toList();
+          final overflowPlans = employeePlansOfType.where((p) => !matchedPlansForEmployee.contains(p)).toList();
 
           if (overflowPlans.isNotEmpty) {
             groupedMap[lessonType]![date]![empId]![overflowTime] = overflowPlans;
@@ -140,10 +143,10 @@ class ScheduleService {
   }
 
   static Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<ConflictResponseDto>>>>> buildGroupedConflicts(
-      ScheduleResponseDto scheduleDto,
-      ) {
+    ScheduleResponseDto scheduleDto,
+  ) {
     Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<ConflictResponseDto>>>>> groupedMap = {};
-    const TimeOfDay overflowTime = TimeOfDay(hour: 99, minute: 0);
+    const TimeOfDay overflowTime = TimeOfDay(hour: 00, minute: 0);
     final settingsList = scheduleDto.organization.settingLessonsTimesList;
     final defaultSetting = settingsList.isNotEmpty ? settingsList.values.first : null;
 
@@ -162,9 +165,9 @@ class ScheduleService {
           groupedMap[lessonType]![date]!.putIfAbsent(empId, () => {});
 
           // Фільтруємо конфлікти цього працівника та типу уроку для цього дня
-          final employeeConflictsOfType = daySchedule.conflictList.where((c) =>
-          c.employeeId == empId && c.lessonType == lessonType
-          ).toList();
+          final employeeConflictsOfType = daySchedule.conflictList
+              .where((c) => c.employeeId == empId && c.lessonType == lessonType)
+              .toList();
 
           List<ConflictResponseDto> matchedConflictsForEmployee = [];
 
@@ -179,9 +182,7 @@ class ScheduleService {
           }
 
           // Все, що не влізло у стандартні робочі години — в оверфлоу
-          final overflowConflicts = employeeConflictsOfType.where((c) =>
-          !matchedConflictsForEmployee.contains(c)
-          ).toList();
+          final overflowConflicts = employeeConflictsOfType.where((c) => !matchedConflictsForEmployee.contains(c)).toList();
 
           if (overflowConflicts.isNotEmpty) {
             groupedMap[lessonType]![date]![empId]![overflowTime] = overflowConflicts;
@@ -192,7 +193,6 @@ class ScheduleService {
 
     return groupedMap;
   }
-
 
   static List<TimeOfDay> generateWorkTimes(SettingLessonsTimeResponseDto? settingLessonsTimeResponseDto) {
     if (settingLessonsTimeResponseDto == null) return [];
@@ -212,14 +212,15 @@ class ScheduleService {
       currentMinutes += stepMinutes;
     }
 
+    workTimes.add((TimeOfDay(hour: 00, minute:  00)));
     return workTimes;
   }
 
   // Для фактів (уроків)
   static Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>> getLessonsExcludingType(
-      Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>>> fullMap,
-      List<String> excludedTypes,
-      ) {
+    Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>>> fullMap,
+    List<String> excludedTypes,
+  ) {
     Map<DateTime, Map<int, Map<TimeOfDay, List<LessonResponseDto>>>> remainingMap = {};
     fullMap.forEach((lessonType, dateMap) {
       if (!excludedTypes.contains(lessonType)) {
@@ -238,11 +239,11 @@ class ScheduleService {
     return remainingMap;
   }
 
-// Для планів
+  // Для планів
   static Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>> getPlanLessonExcludingType(
-      Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>>> fullMap,
-      List<String> excludedTypes,
-      ) {
+    Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>>> fullMap,
+    List<String> excludedTypes,
+  ) {
     Map<DateTime, Map<int, Map<TimeOfDay, List<PlanningLessonResponseDto>>>> remainingMap = {};
     fullMap.forEach((lessonType, dateMap) {
       if (!excludedTypes.contains(lessonType)) {
@@ -261,11 +262,11 @@ class ScheduleService {
     return remainingMap;
   }
 
-// Для конфліктів
+  // Для конфліктів
   static Map<DateTime, Map<int, Map<TimeOfDay, List<ConflictResponseDto>>>> getConflictExcludingType(
-      Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<ConflictResponseDto>>>>> fullMap,
-      List<String> excludedTypes,
-      ) {
+    Map<String, Map<DateTime, Map<int, Map<TimeOfDay, List<ConflictResponseDto>>>>> fullMap,
+    List<String> excludedTypes,
+  ) {
     Map<DateTime, Map<int, Map<TimeOfDay, List<ConflictResponseDto>>>> remainingMap = {};
     fullMap.forEach((lessonType, dateMap) {
       if (!excludedTypes.contains(lessonType)) {
@@ -282,6 +283,20 @@ class ScheduleService {
       }
     });
     return remainingMap;
+  }
+
+  static List<PlanningLessonResponseDto> excludeAndMergePlanLessonTypes(
+    List<PlanningLessonResponseDto>? originalLessons,
+    List<String> typesToExclude, // Типи уроків, які треба ПРИБРАТИ
+  ) {
+    if (originalLessons == null || originalLessons.isEmpty) return [];
+
+    return originalLessons.where((lesson) {
+      final lessonType = lesson.lessonType;
+      if (lessonType == null) return true; // або false, залежно від бізнес-логіки
+
+      return !typesToExclude.contains(lessonType);
+    }).toList();
   }
 
   static Future<ScheduleResponseDto?> loadScheduleResponseDto(
@@ -302,5 +317,28 @@ class ScheduleService {
       log("Помилка завантаження розкладу (${startDate.toString()} - ${endDate.toString()}): $e");
       return null;
     }
+  }
+
+  static Future<PlanScheduleDto?> loadPlanScheduleResponseDto(DataProvider dataProvider) async {
+    if (dataProvider.accessProvider.isDevProcess) return MockData().planSchedule;
+    dataProvider.isLoading = true;
+    try {
+      Map<String, dynamic> dataRequest = {"organizationId": dataProvider.accessProvider.selectedOrgId};
+      final response = await _dio.get("/api/planning_lesson/getPlanSchedule", data: dataRequest);
+      dataProvider.isLoading = false;
+      return PlanScheduleDto.fromMap(response.data);
+    } catch (e) {
+      log("Помилка завантаження планового розкладу : $e");
+      dataProvider.isLoading = false;
+      return null;
+    }
+  }
+
+  static bool findPlanLessonByTime(SettingLessonsTimeResponseDto settingOrg, TimeOfDay time, PlanningLessonResponseDto lesson) {
+    if (lesson.lessonTime == null) return false;
+    int slotStartMinutes = time.hour * 60 + time.minute;
+    int slotEndMinutes = slotStartMinutes + settingOrg.lessonDurationMinutes;
+    int lessonStartMinutes = lesson.lessonTime!.hour * 60 + lesson.lessonTime!.minute;
+    return lessonStartMinutes >= slotStartMinutes && lessonStartMinutes < slotEndMinutes;
   }
 }

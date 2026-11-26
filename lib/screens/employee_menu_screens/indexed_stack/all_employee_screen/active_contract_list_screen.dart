@@ -13,6 +13,7 @@ import 'package:vigvam_manager/configurations/enum/role_user_enum.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
+import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
 import 'package:vigvam_manager/dto/request/employee/update_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/contract_employee_response_dto.dart';
 import 'package:vigvam_manager/dto/user/employee_entity.dart';
@@ -284,7 +285,7 @@ class _ActiveContractListScreenState extends State<ActiveContractListScreen> {
   }
 
   Widget _buildSalaryTable(List<SalaryResponseDto> salaries) {
-    final services = context.watch<DataProvider>().activeServiceTypes;
+    final List<ServiceTypeResponseDto> services = context.watch<DataProvider>().getActiveServiceTypes();
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -364,7 +365,7 @@ class _ActiveContractListScreenState extends State<ActiveContractListScreen> {
 
   Widget _buildUpdateCardSalary(SalaryResponseDto salary) {
     CardDataModel updateModel = salary.toCardUpdateDataModel(context);
-    String serviceTypeName = context.read<DataProvider>().activeServiceTypes.firstWhereOrNull((s) => s.id == salary.serviceType)?.displayName ?? salary.serviceType.toString();;
+    String serviceTypeName = context.read<DataProvider>().getActiveServiceTypes().firstWhereOrNull((s) => s.id == salary.serviceType)?.displayName ?? salary.serviceType.toString();;
     var styledRowList = [
       InfoDialog.buildStyledRow(context, "serviceType", serviceTypeName),
       InfoDialog.buildStyledRow(context, "lessonType", FieldMetadata.lessonTypeTranslations[salary.lessonType] ?? salary.lessonType),

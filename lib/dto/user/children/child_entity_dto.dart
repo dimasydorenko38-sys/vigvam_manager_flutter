@@ -1,5 +1,6 @@
+import 'dart:developer';
+
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
-import 'package:vigvam_manager/configurations/constants.dart';
 import 'package:vigvam_manager/configurations/enum/status_enum.dart';
 import 'package:vigvam_manager/configurations/field_metadata.dart';
 
@@ -8,7 +9,7 @@ class ChildEntity {
   String name;
   String lastName;
   String secondName;
-  DateTime birthdayDate;
+  DateTime? birthdayDate;
   String interests;
   String requestForLessons;
   String diagnosis;
@@ -38,7 +39,7 @@ class ChildEntity {
         ]);
   }
 
-  ChildEntity fromUpdateCardModel(ChildEntity entity, CardDataModel model){
+  ChildEntity fromUpdateCardModel(ChildEntity entity, CardDataModel model) {
     String getValue(String key) {
       final field = model.fields.firstWhere(
             (f) => f.key == key,
@@ -46,10 +47,15 @@ class ChildEntity {
       );
       return field.value?.toString() ?? '';
     }
+
     entity.name = getValue("name");
     entity.lastName = getValue("lastName");
     entity.secondName = getValue("secondName");
-    entity.birthdayDate = VigVamRefactor.parseDate(getValue("birthdayDate"));
+
+    final birthdayRaw = getValue("birthdayDate").trim();
+    entity.birthdayDate =
+    birthdayRaw.isEmpty ? null : FieldMetadata.parseDate(birthdayRaw);
+
     return entity;
   }
 
@@ -160,18 +166,18 @@ class ChildEntity {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': this.id,
-      'name': this.name,
-      'lastName': this.lastName,
-      'secondName': this.secondName,
-      'birthdayDate': this.birthdayDate,
-      'interests': this.interests,
-      'requestForLessons': this.requestForLessons,
-      'diagnosis': this.diagnosis,
-      'client': this.clientId,
-      'disableDate': this.disableDate,
-      'status': this.status,
-      'createdDate': this.createdDate,
+      'id': id,
+      'name': name,
+      'lastName': lastName,
+      'secondName': secondName,
+      'birthdayDate': birthdayDate?.toIso8601String(),
+      'interests': interests,
+      'requestForLessons': requestForLessons,
+      'diagnosis': diagnosis,
+      'client': clientId,
+      'disableDate': disableDate?.toIso8601String(),
+      'status': status.name,
+      'createdDate': createdDate.toIso8601String(),
     };
   }
 

@@ -5,6 +5,7 @@ import 'package:vigvam_manager/components_of_screens/vigvam_design/VigVamAppBar.
 import 'package:vigvam_manager/screens/components_screens/my_nav_bar.dart';
 import 'package:vigvam_manager/screens/components_screens/role_menu.dart';
 import 'package:vigvam_manager/service/employee_service/access_provider.dart';
+import 'package:vigvam_manager/service/employee_service/data_provider.dart';
 
 class MainScreenEmployee extends StatefulWidget {
   const MainScreenEmployee({super.key});
@@ -17,9 +18,11 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
   int _currentIndex = 0;
   bool _isVisibleWidget = kIsWeb ? true : true;
 
+
   @override
   Widget build(BuildContext context) {
     final accessProvider = context.watch<AccessProvider>();
+    final dataProvider = context.watch<DataProvider>();
     final navItems = accessProvider.currentNavbar;
     final screens = accessProvider.currentScreens;
 
@@ -37,10 +40,10 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
     if (_currentIndex >= screens.length) {
       _currentIndex = 0;
     }
-
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           // ШАР 1: Контент (IndexedStack)
@@ -89,6 +92,38 @@ class _MainScreenEmployeeState extends State<MainScreenEmployee> {
             right: 0,
             child: SizedBox(height: appBarBottom, child: appBar),
           ),
+
+          // 🚀 ШАР 4: Глобальний лоадер із захистом від зависання
+          if (dataProvider.isLoading)
+            Positioned.fill(
+              child: Container(
+                color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.9),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
+                      const Text(
+                        "Завантаження даних...",
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(height: 24),
+                      // Кнопка примусового закриття, якщо бекенд мовчить
+                      // OutlinedButton.ButtonStyleButton? // або звичайний TextButton / OutlinedButton
+                      OutlinedButton(
+                        onPressed: () {
+                          // Примусово знімаємо прапорець завантаження у провайдері
+                          // (або створюєте спеціальний метод у DataProvider, наприклад forceStopLoading())
+                          dataProvider.forceStopLoading();
+                        },
+                        child: const Text("Продовжити роботу"),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
       bottomNavigationBar: MyNavBar(

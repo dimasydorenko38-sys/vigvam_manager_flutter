@@ -5,20 +5,41 @@ enum DayOfWeek {
   THURSDAY,
   FRIDAY,
   SATURDAY,
-  SUNDAY;
+  SUNDAY,;
 
   static DayOfWeek fromString(String? value) {
     return DayOfWeek.values.firstWhere(
           (e) => e.name.toUpperCase() == value?.toUpperCase(),
-      orElse: () => DayOfWeek.MONDAY,
+      orElse: () => DayOfWeek.SATURDAY,
     );
   }
 
+  static DayOfWeek fromInt(int? value) {
+    switch (value) {
+      case 1:
+        return DayOfWeek.MONDAY;
+      case 2:
+        return DayOfWeek.TUESDAY;
+      case 3:
+        return DayOfWeek.WEDNESDAY;
+      case 4:
+        return DayOfWeek.THURSDAY;
+      case 5:
+        return DayOfWeek.FRIDAY;
+      case 6:
+        return DayOfWeek.SATURDAY;
+      case 7:
+        return DayOfWeek.SUNDAY;
+      default:
+        return DayOfWeek.SATURDAY; // На випадок невідомого чи null значення
+    }
+  }
+
+
   static DayOfWeek fromDateTime(DateTime dateTime) {
-    // dateTime.weekday: 1 = Понеділок, 2 = Вівторок, ..., 7 = Неділя
     switch (dateTime.weekday) {
       case DateTime.monday:
-        return DayOfWeek.MONDAY; // Заміни на назви твого енума (наприклад, Monday, mon тощо)
+        return DayOfWeek.MONDAY;
       case DateTime.tuesday:
         return DayOfWeek.TUESDAY;
       case DateTime.wednesday:
@@ -32,7 +53,7 @@ enum DayOfWeek {
       case DateTime.sunday:
         return DayOfWeek.SUNDAY;
       default:
-        return DayOfWeek.MONDAY;
+        return DayOfWeek.SATURDAY;
     }
   }
 
@@ -58,7 +79,7 @@ enum DayOfWeek {
   String get fullName {
     switch (this) {
       case DayOfWeek.MONDAY:
-        return 'Понуділок';
+        return 'Понeділок';
       case DayOfWeek.TUESDAY:
         return 'Вівторок';
       case DayOfWeek.WEDNESDAY:

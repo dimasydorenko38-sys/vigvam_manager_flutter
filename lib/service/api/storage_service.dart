@@ -24,6 +24,10 @@ class StorageService {
     await _storage.write(key: 'refresh_token', value: refreshToken);
   }
 
+  Future<void> updateAccessToken(String token) async {
+    await _storage.write(key: 'jwt_token', value: token);
+  }
+
   Future<void> trySaveTokensFromMap(dynamic data) async {
     if (data != null && data is Map<String, dynamic>) {
       final String? token = data['token'];
@@ -31,19 +35,15 @@ class StorageService {
 
       if (token != null && refreshToken != null) {
         await saveTokens(token, refreshToken);
-        print("✅ Токени успішно збережено");
-      } else {
-        print("⚠️ Увага: У відповіді відсутні token або refreshToken");
       }
     }
   }
 
-  // Робимо методи звичайними (не статичними), щоб звертатися через екземпляр
+
   Future<String?> getToken() async => await _storage.read(key: 'jwt_token');
   Future<String?> getRefreshToken() async => await _storage.read(key: 'refresh_token');
 
   Future<void> clearAuth() async {
     await _storage.deleteAll();
-    print("🧹 Auth cleared");
   }
 }

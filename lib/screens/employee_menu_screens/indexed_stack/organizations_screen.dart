@@ -27,9 +27,6 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
   bool _isLoading = true;
 
   void _loadData(int? organizationId) async {
-    log("DidChange is run: $organizationId");
-    organizationId ??= 1; //TODO
-
     final accessProvider = context.read<AccessProvider>();
     final DataProvider dataProvider = context.read<DataProvider>();
 
@@ -75,7 +72,7 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
     final theme = Theme.of(context);
 
     DataProvider dataProvider = context.watch<DataProvider>();
-    List<ServiceTypeResponseDto> serviceTypes = dataProvider.activeServiceTypes;
+    List<ServiceTypeResponseDto> serviceTypes = dataProvider.getActiveServiceTypes();
 
     return Material(
       color: Colors.transparent,

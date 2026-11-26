@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vigvam_manager/components_of_screens/buttons/button_as_login_vigvam.dart';
 import 'package:vigvam_manager/components_of_screens/info_dialog_screen.dart';
 import 'package:vigvam_manager/components_of_screens/dynamic_update_card.dart';
 import 'package:vigvam_manager/configurations/vigvam_dialogs.dart';
@@ -47,7 +46,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
       }
 
       // Оновлюємо стан
-      _currentEmployeeNames = dataProvider.employeeNamesByOrgMap[selectedOrgId] ?? [];
+      _currentEmployeeNames = dataProvider.getEmployeeNamesByOrg(accessProvider.selectedOrgId);
       _lastLoadedOrgId = selectedOrgId; // ТІЛЬКИ ПІСЛЯ успішного запиту
 
       _isLoading = false;

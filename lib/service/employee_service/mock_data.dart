@@ -11,6 +11,8 @@ import 'package:vigvam_manager/dto/organization/service-type_response_dto.dart';
 import 'package:vigvam_manager/dto/organization/setting_lessons_time_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/conflict_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/day_schedule_response_dto.dart';
+import 'package:vigvam_manager/dto/schedule/notebook_schedule_dto.dart';
+import 'package:vigvam_manager/dto/schedule/plan_schedule_response_dto.dart';
 import 'package:vigvam_manager/dto/schedule/schedule_response_dto.dart';
 import 'package:vigvam_manager/dto/user/children/%D1%81hild_name_response_dto.dart';
 import 'package:vigvam_manager/dto/user/children/child_entity_dto.dart';
@@ -45,12 +47,12 @@ class MockData {
       RoleUserResponseDto(
         apiName: "SUPER_ADMIN",
         displayName: "SUPER_ADMIN",
-        navItems: ["ScheduleScreen", "Children", "Clients", "Organizations", 'Prices', 'Employee', 'AllEmployee'],
+        navItems: ["ScheduleScreen","PlanScheduleScreen","NotebookPlan", "Children", "Clients", "Organizations", 'Prices', 'Employee', 'AllEmployee'],
       ),
       RoleUserResponseDto(
         apiName: "ADMIN",
         displayName: "ADMIN",
-        navItems: ["ScheduleScreen", "Organizations", 'Prices', 'Employee'],
+        navItems: ["ScheduleScreen","PlanScheduleScreen", "Organizations", 'Prices', 'Employee'],
       ),
       RoleUserResponseDto(apiName: "TEACHER", displayName: "Спеціаліст", navItems: ["ScheduleScreen"]),
     ],
@@ -412,7 +414,7 @@ class MockData {
             id: 2,
             lessonStatus: "DONE",
             lessonType: "GROUP",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 09, 00),
             lessonEndTime: DateTime(2026, 9, 9, 09, 45),
             comments: "comments comments comments comments comments comments comments comments ",
@@ -425,7 +427,7 @@ class MockData {
             id: 221,
             lessonStatus: "DONE",
             lessonType: "DOUBLE",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 09, 00),
             lessonEndTime: DateTime(2026, 9, 9, 09, 45),
             comments: "DOUBLE",
@@ -438,9 +440,9 @@ class MockData {
             id: 1,
             lessonStatus: "DONE",
             lessonType: "INDIVIDUAL",
-            category: "WINDOW",
-            lessonDateTime: DateTime(2026, 9, 10, 09, 10),
-            lessonEndTime: DateTime(2026, 9, 9, 09, 45),
+            lessonCategory: "WINDOW",
+            lessonDateTime: DateTime(2026, 9, 10, 19, 10),
+            lessonEndTime: DateTime(2026, 9, 9, 19, 45),
             comments: "comments",
             serviceTypeId: 1,
             organizationId: 1,
@@ -451,7 +453,7 @@ class MockData {
             id: 1,
             lessonStatus: "WAIT",
             lessonType: "INDIVIDUAL",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 11, 00),
             lessonEndTime: DateTime(2026, 9, 9, 11, 45),
             comments: "comments",
@@ -464,7 +466,7 @@ class MockData {
             id: 2,
             lessonStatus: "WAIT",
             lessonType: "INDIVIDUAL",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 10, 00),
             lessonEndTime: DateTime(2026, 9, 9, 10, 45),
             comments: "comments",
@@ -477,7 +479,7 @@ class MockData {
             id: 2,
             lessonStatus: "COMMENTATION",
             lessonType: "INDIVIDUAL",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 10, 08, 00),
             lessonEndTime: DateTime(2026, 9, 10, 08, 45),
             comments: "comments",
@@ -505,7 +507,7 @@ class MockData {
         ],
         conflictList: [
           ConflictResponseDto(
-            startTime: DateTime(2026, 3, 10, 10, 00),
+            startTime: TimeOfDay(hour: 10, minute: 00),
             employeeId: 2,
             planId: 8,
             factId: 1,
@@ -522,7 +524,7 @@ class MockData {
             id: 1,
             lessonStatus: "WAIT",
             lessonType: "INDIVIDUAL",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 09, 00),
             lessonEndTime: DateTime(2026, 9, 9, 09, 45),
             comments: "comments",
@@ -535,7 +537,7 @@ class MockData {
             id: 3,
             lessonStatus: "CONSULTATION",
             lessonType: "INDIVIDUAL",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 11, 00),
             lessonEndTime: DateTime(2026, 9, 9, 11, 45),
             comments: "comments",
@@ -548,7 +550,7 @@ class MockData {
             id: 2,
             lessonStatus: "WAIT",
             lessonType: "GROUP",
-            category: "WINDOW",
+            lessonCategory: "WINDOW",
             lessonDateTime: DateTime(2026, 9, 9, 15, 00),
             lessonEndTime: DateTime(2026, 9, 9, 15, 45),
             comments: "comments",
@@ -567,4 +569,159 @@ class MockData {
   List<String> lessonStatuses = FieldMetadata.lessonStatusConfig.keys.toList();
 
   List<String> lessonCategory = ["WINDOW", "REGULAR"];
+
+  final PlanScheduleDto planSchedule = PlanScheduleDto(
+    organization: OrganizationWithAllDetailsResponseDto(
+      id: 1,
+      organizationName: "Office",
+      organizationCity: "Харків",
+      address: null,
+      settingLessonsTimesList: {
+        "INDIVIDUAL": SettingLessonsTimeResponseDto(
+          lessonType: '',
+          firstHourOfWork: TimeOfDay(hour: 09, minute: 00),
+          lastHourOfWork: TimeOfDay(hour: 17, minute: 00),
+          lessonDurationMinutes: 45,
+          breakDurationMinutes: 15,
+        ),
+        "GROUP": SettingLessonsTimeResponseDto(
+          lessonType: '',
+          firstHourOfWork: TimeOfDay(hour: 09, minute: 00),
+          lastHourOfWork: TimeOfDay(hour: 16, minute: 00),
+          lessonDurationMinutes: 45,
+          breakDurationMinutes: 15,
+        ),
+      },
+      priceList: [],
+      status: Status.ENABLED,
+    ),
+    employeesData: [
+      EmployeeNameResponseDto(id: 1, lastName: "Сидоренко", name: "Діма"),
+      EmployeeNameResponseDto(id: 2, lastName: "Кривонос", name: "Вероніка"),
+      EmployeeNameResponseDto(id: 3, lastName: "Мохарєва", name: "Наташа"),
+    ],
+    schedule: [
+      // --- INDIVIDUAL ---
+      // ПН
+      PlanningLessonResponseDto(
+        id: 101,
+        lessonTime: const TimeOfDay(hour: 17, minute: 00),
+        lessonEndTime: const TimeOfDay(hour: 18, minute: 45),
+        lessonDayOfWeek: DayOfWeek.MONDAY,
+        lessonStatus: "WAIT",
+        updatedLessonStatus: null,
+        serviceTypeId: 1,
+        lessonType: "INDIVIDUAL",
+        category: "REGULAR",
+        organizationId: 1,
+        employeeId: 1,
+        childId: 9,
+        comments: "Урок на понеділок (9:00)",
+      ),
+      // ВТ
+      PlanningLessonResponseDto(
+        id: 102,
+        lessonTime: const TimeOfDay(hour: 19, minute: 0),
+        lessonEndTime: const TimeOfDay(hour: 19, minute: 45),
+        lessonDayOfWeek: DayOfWeek.TUESDAY,
+        lessonStatus: "ACTIVE",
+        updatedLessonStatus: null,
+        serviceTypeId: 1,
+        lessonType: "INDIVIDUAL",
+        category: "REGULAR",
+        organizationId: 1,
+        employeeId: 2,
+        childId: 12,
+        comments: "Урок на вівторок (10:00)",
+      ),
+      // СР
+      PlanningLessonResponseDto(
+        id: 103,
+        lessonTime: const TimeOfDay(hour: 11, minute: 0),
+        lessonEndTime: const TimeOfDay(hour: 11, minute: 45),
+        lessonDayOfWeek: DayOfWeek.WEDNESDAY,
+        lessonStatus: "WAIT",
+        updatedLessonStatus: null,
+        serviceTypeId: 1,
+        lessonType: "INDIVIDUAL",
+        category: "REGULAR",
+        organizationId: 1,
+        employeeId: 3,
+        childId: 5,
+        comments: "Урок на середу (11:00)",
+      ),
+      // ЧТ
+      PlanningLessonResponseDto(
+        id: 104,
+        lessonTime: const TimeOfDay(hour: 12, minute: 0),
+        lessonEndTime: const TimeOfDay(hour: 12, minute: 45),
+        lessonDayOfWeek: DayOfWeek.THURSDAY,
+        lessonStatus: "DONE",
+        updatedLessonStatus: null,
+        serviceTypeId: 1,
+        lessonType: "GROUP",
+        category: "REGULAR",
+        organizationId: 1,
+        employeeId: 1,
+        childId: 7,
+        comments: "Урок на четвер (12:00)",
+      ),
+      // ПТ
+      PlanningLessonResponseDto(
+        id: 105,
+        lessonTime: const TimeOfDay(hour: 14, minute: 0),
+        lessonEndTime: const TimeOfDay(hour: 14, minute: 45),
+        lessonDayOfWeek: DayOfWeek.FRIDAY,
+        lessonStatus: "WAIT",
+        updatedLessonStatus: null,
+        serviceTypeId: 1,
+        lessonType: "INDIVIDUAL",
+        category: "REGULAR",
+        organizationId: 1,
+        employeeId: 2,
+        childId: 4,
+        comments: "Урок на п'ятницю (14:00)",
+      ),
+      // СБ
+      PlanningLessonResponseDto(
+        id: 106,
+        lessonTime: const TimeOfDay(hour: 15, minute: 0),
+        lessonEndTime: const TimeOfDay(hour: 15, minute: 45),
+        lessonDayOfWeek: DayOfWeek.SATURDAY,
+        lessonStatus: "WAIT",
+        updatedLessonStatus: null,
+        serviceTypeId: 1,
+        lessonType: "INDIVIDUAL",
+        category: "REGULAR",
+        organizationId: 1,
+        employeeId: 3,
+        childId: 8,
+        comments: "Урок на суботу (15:00)",
+      ),
+    ],
+  );
+
+
+  final List<NotebookPlanScheduleRequestDto> notebookPlanItems = [
+    NotebookPlanScheduleRequestDto(
+      id: 1,
+      childId: 101,
+      organizationId: 12,
+      startDate: DateTime(2026, 11, 21, 10, 0),
+      endDate: DateTime(2026, 11, 21, 10, 45),
+      lessonTypeList: ['INDIVIDUAL', 'GROUP'],
+      serviceTypeIds: {1, 2},
+      message: 'Звернути увагу на концентрацію та підготувати картки',
+    ),
+    NotebookPlanScheduleRequestDto(
+      id: 2,
+      childId: 104,
+      organizationId: 12,
+      startDate: DateTime(2026, 11, 21, 11, 30),
+      endDate: null,
+      lessonTypeList: ['INDIVIDUAL'],
+      serviceTypeIds: {1},
+      message: 'Перевірити виконання домашнього завдання з батьками',
+    ),
+  ];
 }

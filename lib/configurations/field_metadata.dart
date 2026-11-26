@@ -65,8 +65,11 @@ class FieldMetadata {
   };
 
   static const Map<String, String> lessonTypeTranslations = {"GROUP": "Група", "INDIVIDUAL": "Індивідуально", "DOUBLE": "Парне"};
-  static const Map<String, String> lessonCategoryTranslations = {"WINDOW": "Вікно", "REGULAR": "Регулярні"};
+  static String translateLessonType(String type) {
+    return lessonTypeTranslations[type] ?? type;
+  }
 
+  static const Map<String, String> lessonCategoryTranslations = {"WINDOW": "Вікно", "REGULAR": "Регулярні"};
   static String translateCategory(String cat) {
     return lessonCategoryTranslations[cat] ?? cat;
   }
@@ -80,15 +83,15 @@ class FieldMetadata {
   }
 
   static final Map<String, LessonStatusData> lessonStatusConfig = {
-    "WAIT": LessonStatusData("Очікує", Color.fromARGB(42, 172, 230, 228)),
+    "WAIT": LessonStatusData("Очікує", Color.fromARGB(111, 172, 230, 228)),
     "DONE": LessonStatusData("Завершено", Color.fromARGB(255, 26, 241, 9)),
     "DONE_FREE": LessonStatusData("Завершено (безкоштовно для клієнта)", Color.fromARGB(255, 44, 129, 36)),
     "MISSED_FREE": LessonStatusData("Відміна", Colors.red),
     "MISSED_PAYMENT": LessonStatusData("Пропуск (штраф)", Colors.purpleAccent),
-    "CANCELED": LessonStatusData("Скасовано", Colors.transparent),
     "CONSULTATION": LessonStatusData("Консультація", Colors.blue),
     "COMMENTATION": LessonStatusData("Коментар", Color.fromARGB(255, 244, 153, 163)),
     "ACCOMPANIMENT": LessonStatusData("Супровід", Colors.yellowAccent),
+    "CANCELED": LessonStatusData("Скасовано", Colors.white),
     "PlAN": LessonStatusData("План", Colors.white10),
   };
 
@@ -105,10 +108,34 @@ class FieldMetadata {
     }
 
     String time = viewTime
-        ? " (${pickedDate.hour.toString().padLeft(2, '0')}:${pickedDate.minute.toString().padLeft(2, '0')}"
+        ? " (${pickedDate.hour.toString().padLeft(2, '0')}:${pickedDate.minute.toString().padLeft(2, '0')})"
         : "";
 
     return "$day.$month.$year$dayOfWeekStr$time";
+  }
+
+  static DateTime? parseDate(String? textDate) {
+    if (textDate == null || textDate.trim().isEmpty) return null;
+
+    // Витягуємо першу підстрічку формату дд.мм.рррр (наприклад, з "19.11.2026, четвер")
+    final match = RegExp(r'(\d{1,2})\.(\d{1,2})\.(\d{4})').firstMatch(textDate);
+    if (match == null) return null;
+
+    final int? day = int.tryParse(match.group(1)!);
+    final int? month = int.tryParse(match.group(2)!);
+    final int? year = int.tryParse(match.group(3)!);
+
+    if (day == null || month == null || year == null) return null;
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+    final DateTime parsed = DateTime(year, month, day);
+
+    // Захист від переповнення типу 31.02.2026 -> 03.03.2026
+    if (parsed.year != year || parsed.month != month || parsed.day != day) {
+      return null;
+    }
+
+    return parsed;
   }
 
   static String formatTimeOfDay(TimeOfDay? timeOfDay, {bool includeSeconds = false}) {
@@ -121,6 +148,51 @@ class FieldMetadata {
     }
 
     return "$hour:$minute";
+  }
+
+  static TimeOfDay? parseTimeOfDay(String? timeString) {
+    if (timeString == null || timeString.trim().isEmpty) return null;
+
+    try {
+      final parts = timeString.split(':');
+      // Має бути щонайменше години та хвилини (можуть бути ще секунди)
+      if (parts.length < 2) return null;
+
+      final hour = int.parse(parts[0].trim());
+      final minute = int.parse(parts[1].trim());
+
+      // Перевірка на валідність годин та хвилин
+      if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+
+      return TimeOfDay(hour: hour, minute: minute);
+    } catch (e) {
+      return null;
+    }
+  }
+
+
+  static DateTime combineDateAndTime(String dateStr, String timeStr) {
+    try {
+      final dateParts = dateStr.split('.');
+      if (dateParts.length != 3) return DateTime.now();
+      final day = int.parse(dateParts[0]);
+      final month = int.parse(dateParts[1]);
+      final year = int.parse(dateParts[2]);
+
+      int hour = 0;
+      int minute = 0;
+      if (timeStr.contains(':')) {
+        final timeParts = timeStr.split(':');
+        if (timeParts.length == 2) {
+          hour = int.tryParse(timeParts[0]) ?? 0;
+          minute = int.tryParse(timeParts[1]) ?? 0;
+        }
+      }
+
+      return DateTime(year, month, day, hour, minute);
+    } catch (e) {
+      return DateTime.now();
+    }
   }
 }
 
